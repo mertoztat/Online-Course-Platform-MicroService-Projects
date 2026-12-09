@@ -1,0 +1,32 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{F28B1498-D993-47FD-BF61-F2EDA0EF440B}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Services", "Services", "{BB45F040-5D8A-43DC-BA75-923EE679C749}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Catalog", "Catalog", "{7F6A3D6B-B49D-4DC7-A039-03EC5C7F5E5E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Catalog.API", "Catalog.API\Catalog.API.csproj", "{0719EFC0-A803-4E21-A2AD-47503455409F}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{D23499E9-451A-4372-8E2B-ED8B728A5A7E}"
+	ProjectSection(SolutionItems) = preProject
+		compose.yaml = compose.yaml
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{0719EFC0-A803-4E21-A2AD-47503455409F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0719EFC0-A803-4E21-A2AD-47503455409F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0719EFC0-A803-4E21-A2AD-47503455409F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0719EFC0-A803-4E21-A2AD-47503455409F}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{BB45F040-5D8A-43DC-BA75-923EE679C749} = {F28B1498-D993-47FD-BF61-F2EDA0EF440B}
+		{7F6A3D6B-B49D-4DC7-A039-03EC5C7F5E5E} = {BB45F040-5D8A-43DC-BA75-923EE679C749}
+		{0719EFC0-A803-4E21-A2AD-47503455409F} = {7F6A3D6B-B49D-4DC7-A039-03EC5C7F5E5E}
+	EndGlobalSection
+EndGlobal
