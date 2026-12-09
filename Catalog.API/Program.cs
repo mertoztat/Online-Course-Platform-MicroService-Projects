@@ -1,3 +1,4 @@
+using Catalog.API.Features.Categories;
 using Catalog.API.Options;
 using Catalog.API.Repositories;
 
@@ -10,6 +11,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+app.AddCategoryGroupEndpointExtension();
 
 if (app.Environment.IsDevelopment())
 {
