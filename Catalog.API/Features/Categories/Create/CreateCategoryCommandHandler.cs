@@ -16,7 +16,7 @@ public class
 
         if (existCategory)
         {
-             ServiceResult<CreateCategoryResponse>
+             return ServiceResult<CreateCategoryResponse>
                 .Error("Category already exists", HttpStatusCode.BadRequest, $"The category name {request.Name} already exists");
         }
 
