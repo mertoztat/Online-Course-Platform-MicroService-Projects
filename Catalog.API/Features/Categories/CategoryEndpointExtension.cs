@@ -1,5 +1,8 @@
 using Catalog.API.Features.Categories.Create;
+using Catalog.API.Features.Categories.Delete;
 using Catalog.API.Features.Categories.GetAll;
+using Catalog.API.Features.Categories.GetById;
+using Catalog.API.Features.Categories.Update;
 
 namespace Catalog.API.Features.Categories;
 
@@ -9,7 +12,10 @@ public static class CategoryEndpointExtension
      {
           app.MapGroup("api/categories")
                .CreateCategoryGroupItemEndPoint()
-               .GetAllCategoryGroupItemEndpoint();
+               .GetAllCategoryGroupItemEndpoint()
+               .GetByIdCategoryGroupItemEndpoint()
+               .UpdateCategoryGroupItemEndpoint()
+               .DeleteCategoryGroupItemEndpoint();
      }
      
 }
