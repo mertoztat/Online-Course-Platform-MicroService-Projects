@@ -4,6 +4,7 @@ using Catalog.API.Features.Courses.GetAll;
 using Catalog.API.Features.Courses.GetAllByUserId;
 using Catalog.API.Features.Courses.GetById;
 using Catalog.API.Features.Courses.Update;
+using MicroService.Shared.Extension;
 
 namespace Catalog.API.Features.Courses;
 
@@ -11,8 +12,7 @@ public static class CourseEndpointExtension
 {
     public static void AddCourseGroupEndpointExtension(this WebApplication app)
     {
-        app.MapGroup("api/courses")
-            .WithTags("Courses")
+        app.MapVersionedGroup("Courses")
             .CreateCourseGroupItemEndpoint()
             .GetAllCourseGroupItemEndpoint()
             .GetByIdCourseGroupItemEndpoint()

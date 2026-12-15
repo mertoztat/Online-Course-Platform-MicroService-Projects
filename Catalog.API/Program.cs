@@ -11,8 +11,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOptionsExt();
 builder.Services.AddDatabaseServiceExt();
 
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddVersioningExt();
+builder.Services.AddSwaggerExt();
 builder.Services.AddCommonServiceExtension(typeof(CatalogAssembly));
 
 
@@ -23,8 +23,7 @@ app.AddCourseGroupEndpointExtension();
 
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerExt();
 }
 
 app.UseHttpsRedirection();
