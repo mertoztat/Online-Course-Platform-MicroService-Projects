@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Catalog.API.Features.Categories.Delete;
 
-public record DeleteCategoryCommand(Guid Id) : IRequest<ServiceResult>;
+public record DeleteCategoryCommand(Guid Id) : IRequestByServiceResult;
 
 public class DeleteCategoryCommandHandler(AppDbContext context)
     : IRequestHandler<DeleteCategoryCommand, ServiceResult>

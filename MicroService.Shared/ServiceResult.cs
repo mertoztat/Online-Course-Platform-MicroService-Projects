@@ -1,9 +1,13 @@
 using System.Net;
 using System.Text.Json.Serialization;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using ApiException = Refit.ApiException;
 
 namespace MicroService.Shared;
+
+public interface IRequestByServiceResult<T> : IRequest<ServiceResult<T>>;
+public interface IRequestByServiceResult : IRequest<ServiceResult>;
 
 public class ServiceResult
 {

@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Catalog.API.Features.Categories.GetAll;
 
-public class GetAllCategoryQuery : IRequest<ServiceResult<List<CategoryDto>>>;
+public class GetAllCategoryQuery : IRequestByServiceResult<List<CategoryDto>>;
 
 public class GetAllCategoryQueryHandler(AppDbContext context, IMapper mapper)
      : IRequestHandler<GetAllCategoryQuery, ServiceResult<List<CategoryDto>>>

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Catalog.API.Features.Categories.Update;
 
-public record UpdateCategoryCommand(Guid Id, string Name) : IRequest<ServiceResult>;
+public record UpdateCategoryCommand(Guid Id, string Name) : IRequestByServiceResult;
 
 public class UpdateCategoryCommandHandler(AppDbContext context)
     : IRequestHandler<UpdateCategoryCommand, ServiceResult>

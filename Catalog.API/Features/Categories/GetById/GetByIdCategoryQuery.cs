@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Catalog.API.Features.Categories.GetById;
 
-public record GetByIdCategoryQuery(Guid Id) : IRequest<ServiceResult<CategoryDto>>;
+public record GetByIdCategoryQuery(Guid Id) : IRequestByServiceResult<CategoryDto>;
 
 public class GetByIdCategoryQueryHandler(AppDbContext context, IMapper mapper)
     : IRequestHandler<GetByIdCategoryQuery, ServiceResult<CategoryDto>>
