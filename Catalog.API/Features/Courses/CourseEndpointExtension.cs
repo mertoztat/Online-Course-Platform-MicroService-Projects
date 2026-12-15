@@ -1,6 +1,7 @@
 using Catalog.API.Features.Courses.Create;
 using Catalog.API.Features.Courses.Delete;
 using Catalog.API.Features.Courses.GetAll;
+using Catalog.API.Features.Courses.GetAllByUserId;
 using Catalog.API.Features.Courses.GetById;
 using Catalog.API.Features.Courses.Update;
 
@@ -15,6 +16,7 @@ public static class CourseEndpointExtension
             .CreateCourseGroupItemEndpoint()
             .GetAllCourseGroupItemEndpoint()
             .GetByIdCourseGroupItemEndpoint()
+            .GetAllByUserIdCourseGroupItemEndpoint()
             .UpdateCourseGroupItemEndpoint()
             .DeleteCourseGroupItemEndpoint();
     }
