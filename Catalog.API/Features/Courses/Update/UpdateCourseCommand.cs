@@ -19,7 +19,6 @@ public class UpdateCourseCommandHandler(AppDbContext context)
 {
     public async Task<ServiceResult> Handle(UpdateCourseCommand request, CancellationToken cancellationToken)
     {
-        // 1) the course must exist
         var course = await context.Courses.FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken);
 
         if (course is null)
@@ -27,7 +26,6 @@ public class UpdateCourseCommandHandler(AppDbContext context)
             return ServiceResult.ErrorAsNotFound();
         }
 
-        // 2) the (new) category must exist
         var categoryExists = await context.Categories
             .AnyAsync(x => x.Id == request.CategoryId, cancellationToken);
 
@@ -37,7 +35,6 @@ public class UpdateCourseCommandHandler(AppDbContext context)
                 $"The category with id {request.CategoryId} was not found");
         }
 
-        // 3) another course (different id) must not use this name in the same category
         var name = request.Name.Trim();
 
         var nameExists = await context.Courses
@@ -50,7 +47,6 @@ public class UpdateCourseCommandHandler(AppDbContext context)
                 $"The course name {name} already exists in this category");
         }
 
-        // 4) update
         course.Name = name;
         course.Description = request.Description.Trim();
         course.Price = request.Price;

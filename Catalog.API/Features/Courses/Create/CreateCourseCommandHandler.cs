@@ -13,7 +13,6 @@ public class CreateCourseCommandHandler(AppDbContext context)
     public async Task<ServiceResult<CreateCourseResponse>> Handle(CreateCourseCommand request,
         CancellationToken cancellationToken)
     {
-        // 1) the category must exist
         var categoryExists = await context.Categories
             .AnyAsync(x => x.Id == request.CategoryId, cancellationToken);
 
@@ -23,7 +22,6 @@ public class CreateCourseCommandHandler(AppDbContext context)
                 $"The category with id {request.CategoryId} was not found");
         }
 
-        // 2) the same course name can't be used twice inside the same category
         var name = request.Name.Trim();
 
         var courseExists = await context.Courses
@@ -35,7 +33,6 @@ public class CreateCourseCommandHandler(AppDbContext context)
                 $"The course name {name} already exists in this category");
         }
 
-        // 3) create
         var course = new Course
         {
             Id = NewId.NextSequentialGuid(),
