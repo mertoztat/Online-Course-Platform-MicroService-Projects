@@ -26,6 +26,15 @@ public class GetByIdCourseQueryHandler(AppDbContext context, IMapper mapper)
                 $"The course with id {request.Id} was not found");
         }
 
+        var category = await context.Categories
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == course.CategoryId, cancellationToken);
+
+        if (category is not null)
+        {
+            course.Category = category;
+        }
+
         var courseDto = mapper.Map<CourseDto>(course);
 
         return ServiceResult<CourseDto>.SuccessAsOk(courseDto);

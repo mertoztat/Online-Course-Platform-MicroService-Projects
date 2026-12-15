@@ -1,3 +1,5 @@
+using Catalog.API.Features.Categories.Dtos;
+
 namespace Catalog.API.Features.Courses.Dtos;
 
 public record CourseDto(
@@ -6,5 +8,5 @@ public record CourseDto(
     string Description,
     decimal Price,
     string? ImageUrl,
-    Guid CategoryId,
+    CategoryDto Category,
     DateTime CreatedDate);
