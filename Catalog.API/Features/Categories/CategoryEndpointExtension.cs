@@ -11,6 +11,7 @@ public static class CategoryEndpointExtension
      public static void AddCategoryGroupEndpointExtension(this WebApplication app)
      {
           app.MapGroup("api/categories")
+               .WithTags("Categories")
                .CreateCategoryGroupItemEndPoint()
                .GetAllCategoryGroupItemEndpoint()
                .GetByIdCategoryGroupItemEndpoint()
