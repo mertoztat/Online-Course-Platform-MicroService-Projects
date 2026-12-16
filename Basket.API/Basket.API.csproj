@@ -17,8 +17,4 @@
       <ProjectReference Include="..\MicroService.Shared\MicroService.Shared.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-      <Folder Include="Features\" />
-    </ItemGroup>
-
 </Project>

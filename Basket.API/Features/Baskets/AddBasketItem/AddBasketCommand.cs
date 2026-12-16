@@ -1,6 +1,3 @@
 namespace Basket.API.Features.Baskets.AddBasketItem;
 
-public class AddBasketCommand
-{
-    
-}
+public record AddBasketCommand(Guid CourseId, string CourseName, decimal CoursePrice, string ImageUrl);
