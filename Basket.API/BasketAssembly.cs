@@ -1,3 +1,3 @@
-namespace Catalog.API;
+namespace Basket.API;
 
-public struct CatalogAssembly;
+public struct BasketAssembly;
