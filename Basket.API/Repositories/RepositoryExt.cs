@@ -15,7 +15,6 @@ public static class RepositoryExt
             .Configure<IOptions<RedisOptions>>((cacheOptions, redisOptions) =>
             {
                 cacheOptions.Configuration = redisOptions.Value.ConnectionString;
-                cacheOptions.InstanceName = redisOptions.Value.InstanceName;
             });
 
         return services;
