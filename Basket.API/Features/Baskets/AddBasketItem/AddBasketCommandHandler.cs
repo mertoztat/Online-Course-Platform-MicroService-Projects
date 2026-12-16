@@ -10,11 +10,9 @@ namespace Basket.API.Features.Baskets.AddBasketItem;
 public class AddBasketCommandHandler(IDistributedCache distributedCache)
     : IRequestHandler<AddBasketCommand, ServiceResult>
 {
-    private static readonly Guid TestUserId = new("11111111-1111-1111-1111-111111111111");
-
     public async Task<ServiceResult> Handle(AddBasketCommand request, CancellationToken cancellationToken)
     {
-        var cacheKey = string.Format(BasketConst.BasketCacheKey, TestUserId);
+        var cacheKey = string.Format(BasketConst.BasketCacheKey, BasketConst.TestUserId);
 
         var basketAsJson = await distributedCache.GetStringAsync(cacheKey, cancellationToken);
 
