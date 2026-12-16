@@ -1,4 +1,5 @@
 using Basket.API;
+using Basket.API.Features.Baskets;
 using Basket.API.Options;
 using Basket.API.Repositories;
 using MicroService.Shared.Extension;
@@ -8,17 +9,18 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOptionsExt();
 builder.Services.AddRedisServiceExt();
 
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddVersioningExt();
+builder.Services.AddSwaggerExt();
 
 builder.Services.AddCommonServiceExtension(typeof(BasketAssembly));
 
 var app = builder.Build();
 
+app.AddBasketGroupEndpointExtension();
+
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerExt();
 }
 
 app.UseHttpsRedirection();
