@@ -1,6 +1,9 @@
 using Basket.API.Features.Baskets.AddBasketItem;
+using Basket.API.Features.Baskets.ApplyCoupon;
+using Basket.API.Features.Baskets.DeleteBasket;
 using Basket.API.Features.Baskets.DeleteBasketItem;
 using Basket.API.Features.Baskets.GetBasket;
+using Basket.API.Features.Baskets.RemoveCoupon;
 using MicroService.Shared.Extension;
 
 namespace Basket.API.Features.Baskets;
@@ -12,6 +15,9 @@ public static class BasketEndpointExtension
         app.MapVersionedGroup("Basket")
             .AddBasketItemGroupItemEndpoint()
             .DeleteBasketItemGroupItemEndpoint()
+            .DeleteBasketGroupItemEndpoint()
+            .ApplyCouponGroupItemEndpoint()
+            .RemoveCouponGroupItemEndpoint()
             .GetBasketGroupItemEndpoint();
     }
 }
