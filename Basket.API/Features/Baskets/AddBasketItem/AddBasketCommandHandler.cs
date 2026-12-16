@@ -30,6 +30,9 @@ public class AddBasketCommandHandler(IDistributedCache distributedCache)
         basket.Items.Add(new BasketItem(request.CourseId, request.CourseName, request.CoursePrice,
             request.ImageUrl));
 
+        // if a coupon is already applied, the new item gets the discount too
+        basket.ApplyAvailableDiscount();
+
         await distributedCache.SetStringAsync(cacheKey, JsonSerializer.Serialize(basket), cancellationToken);
 
         return ServiceResult.SuccessAsNoContent();
