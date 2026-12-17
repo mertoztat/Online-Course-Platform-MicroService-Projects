@@ -1,0 +1,27 @@
+using Discount.API;
+using Discount.API.Features.Discounts;
+using Discount.API.Options;
+using Discount.API.Repositories;
+using MicroService.Shared.Extension;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddOptionsExt();
+builder.Services.AddDatabaseServiceExt();
+
+builder.Services.AddVersioningExt();
+builder.Services.AddSwaggerExt();
+builder.Services.AddCommonServiceExtension(typeof(DiscountAssembly));
+
+var app = builder.Build();
+
+app.AddDiscountGroupEndpointExtension();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwaggerExt();
+}
+
+app.UseHttpsRedirection();
+
+app.Run();

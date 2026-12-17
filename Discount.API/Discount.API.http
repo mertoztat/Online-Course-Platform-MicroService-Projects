@@ -1,0 +1,19 @@
+@Discount.API_HostAddress = http://localhost:5100
+# the "http" launch profile is expected (the "https" profile redirects http calls and the redirect breaks POST/PUT/DELETE from clients)
+
+### Create a discount (rate is a percentage: 20 => 20% off, code is stored in upper case, max 10 characters)
+POST {{Discount.API_HostAddress}}/api/v1/discounts
+Content-Type: application/json
+
+{
+  "code": "YILBASI20",
+  "rate": 20,
+  "userId": "11111111-1111-1111-1111-111111111111",
+  "expired": "2027-12-31T23:59:59Z"
+}
+
+### Get a discount by its code (case insensitive; 404 when it doesn't exist, 400 when it is expired)
+GET {{Discount.API_HostAddress}}/api/v1/discounts/YILBASI20
+Accept: application/json
+
+###
