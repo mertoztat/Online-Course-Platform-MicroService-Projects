@@ -1,6 +1,38 @@
 @Basket.API_HostAddress = http://localhost:5288
+# the "http" launch profile is expected (the "https" profile redirects http calls and the redirect breaks POST/PUT/DELETE from clients)
+@courseId = c0000000-0000-0000-0000-000000000001
 
-GET {{Basket.API_HostAddress}}/weatherforecast/
+### Basket of the current user (an empty basket when there is none)
+GET {{Basket.API_HostAddress}}/api/v1/basket
 Accept: application/json
+
+###
+POST {{Basket.API_HostAddress}}/api/v1/basket/items
+Content-Type: application/json
+
+{
+  "courseId": "{{courseId}}",
+  "courseName": "Docker and Kubernetes",
+  "coursePrice": 599.90,
+  "imageUrl": "https://example.com/images/docker.png"
+}
+
+###
+DELETE {{Basket.API_HostAddress}}/api/v1/basket/items/{{courseId}}
+
+###
+DELETE {{Basket.API_HostAddress}}/api/v1/basket
+
+### Coupon (discountRate is a percentage: 20 => 20% off, the new coupon replaces the old one)
+POST {{Basket.API_HostAddress}}/api/v1/basket/coupon
+Content-Type: application/json
+
+{
+  "coupon": "YILBASI20",
+  "discountRate": 20
+}
+
+###
+DELETE {{Basket.API_HostAddress}}/api/v1/basket/coupon
 
 ###

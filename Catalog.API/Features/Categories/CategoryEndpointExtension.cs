@@ -12,7 +12,7 @@ public static class CategoryEndpointExtension
      public static void AddCategoryGroupEndpointExtension(this WebApplication app)
      {
           app.MapVersionedGroup("Categories")
-               .CreateCategoryGroupItemEndPoint()
+               .CreateCategoryGroupItemEndpoint()
                .GetAllCategoryGroupItemEndpoint()
                .GetByIdCategoryGroupItemEndpoint()
                .UpdateCategoryGroupItemEndpoint()

@@ -5,7 +5,7 @@ namespace Catalog.API.Features.Categories.Create;
 
 public static class CreateCategoryEndpoint
 {
-    public static RouteGroupBuilder CreateCategoryGroupItemEndPoint(this RouteGroupBuilder builder)
+    public static RouteGroupBuilder CreateCategoryGroupItemEndpoint(this RouteGroupBuilder builder)
     {
         builder.MapPost("/", async (CreateCategoryCommand command, IMediator mediator) =>
         {

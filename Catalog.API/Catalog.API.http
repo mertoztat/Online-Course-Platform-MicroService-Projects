@@ -1,6 +1,74 @@
 @Catalog.API_HostAddress = http://localhost:5029
+# the "http" launch profile is expected (the "https" profile redirects http calls and the redirect breaks POST/PUT/DELETE from clients)
+@categoryId = 00000000-0000-0000-0000-000000000000
+@courseId = 00000000-0000-0000-0000-000000000000
 
-GET {{Catalog.API_HostAddress}}/weatherforecast/
+### Categories
+GET {{Catalog.API_HostAddress}}/api/v1/categories
 Accept: application/json
+
+###
+GET {{Catalog.API_HostAddress}}/api/v1/categories/{{categoryId}}
+Accept: application/json
+
+###
+POST {{Catalog.API_HostAddress}}/api/v1/categories
+Content-Type: application/json
+
+{
+  "name": "Software"
+}
+
+###
+PUT {{Catalog.API_HostAddress}}/api/v1/categories
+Content-Type: application/json
+
+{
+  "id": "{{categoryId}}",
+  "name": "Software Development"
+}
+
+###
+DELETE {{Catalog.API_HostAddress}}/api/v1/categories/{{categoryId}}
+
+### Courses
+GET {{Catalog.API_HostAddress}}/api/v1/courses
+Accept: application/json
+
+###
+GET {{Catalog.API_HostAddress}}/api/v1/courses/{{courseId}}
+Accept: application/json
+
+###
+GET {{Catalog.API_HostAddress}}/api/v1/courses/user/00000000-0000-0000-0000-000000000000
+Accept: application/json
+
+###
+POST {{Catalog.API_HostAddress}}/api/v1/courses
+Content-Type: application/json
+
+{
+  "name": "C# from scratch",
+  "description": "Learn C# step by step",
+  "price": 199.90,
+  "imageUrl": "https://example.com/images/csharp.png",
+  "categoryId": "{{categoryId}}"
+}
+
+###
+PUT {{Catalog.API_HostAddress}}/api/v1/courses
+Content-Type: application/json
+
+{
+  "id": "{{courseId}}",
+  "name": "C# from scratch",
+  "description": "Learn C# step by step",
+  "price": 149.90,
+  "imageUrl": "https://example.com/images/csharp.png",
+  "categoryId": "{{categoryId}}"
+}
+
+###
+DELETE {{Catalog.API_HostAddress}}/api/v1/courses/{{courseId}}
 
 ###
