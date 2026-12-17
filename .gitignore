@@ -9,3 +9,6 @@ bin/
 obj/
 *.user
 *.suo
+
+# files uploaded to File.API while running it locally
+File.API/wwwroot/files/

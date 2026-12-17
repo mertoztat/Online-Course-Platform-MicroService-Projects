@@ -41,6 +41,19 @@
     depends_on:
       - mongo.db.discount
 
+  file.api:
+    image: file.api
+    container_name: file.api.container
+    build:
+      context: .
+      dockerfile: File.API/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    ports:
+      - "5004:8080"
+    volumes:
+      - file.api.volume:/app/wwwroot/files
+
   mongo.db.catalog:
     image: mongo:8.0
     container_name: mongo.db.catalog.container
@@ -113,4 +126,5 @@
 volumes:
   mongo.db.catalog.volume:
   mongo.db.discount.volume:
+  file.api.volume:
   redis.db.basket.volume:
