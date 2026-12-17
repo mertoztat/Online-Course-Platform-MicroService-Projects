@@ -17,6 +17,8 @@ public static class RepositoryExt
                 cacheOptions.Configuration = redisOptions.Value.ConnectionString;
             });
 
+        services.AddScoped<IBasketStore, RedisBasketStore>();
+
         return services;
     }
 }

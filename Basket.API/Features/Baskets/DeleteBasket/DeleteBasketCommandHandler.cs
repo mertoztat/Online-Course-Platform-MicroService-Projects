@@ -1,27 +1,24 @@
 using System.Net;
-using Basket.API.Constants;
+using Basket.API.Repositories;
 using MediatR;
 using MicroService.Shared;
-using Microsoft.Extensions.Caching.Distributed;
 
 namespace Basket.API.Features.Baskets.DeleteBasket;
 
-public class DeleteBasketCommandHandler(IDistributedCache distributedCache)
+public class DeleteBasketCommandHandler(IBasketStore basketStore)
     : IRequestHandler<DeleteBasketCommand, ServiceResult>
 {
     public async Task<ServiceResult> Handle(DeleteBasketCommand request, CancellationToken cancellationToken)
     {
-        var cacheKey = string.Format(BasketConst.BasketCacheKey, BasketConst.TestUserId);
+        var basket = await basketStore.GetAsync(cancellationToken);
 
-        var basketAsJson = await distributedCache.GetStringAsync(cacheKey, cancellationToken);
-
-        if (string.IsNullOrEmpty(basketAsJson))
+        if (basket is null)
         {
             return ServiceResult.Error("Basket not found", HttpStatusCode.NotFound,
                 "The user doesn't have a basket");
         }
 
-        await distributedCache.RemoveAsync(cacheKey, cancellationToken);
+        await basketStore.DeleteAsync(cancellationToken);
 
         return ServiceResult.SuccessAsNoContent();
     }

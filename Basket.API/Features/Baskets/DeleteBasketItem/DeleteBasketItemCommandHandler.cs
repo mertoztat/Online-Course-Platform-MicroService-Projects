@@ -1,28 +1,22 @@
 using System.Net;
-using System.Text.Json;
-using Basket.API.Constants;
+using Basket.API.Repositories;
 using MediatR;
 using MicroService.Shared;
-using Microsoft.Extensions.Caching.Distributed;
 
 namespace Basket.API.Features.Baskets.DeleteBasketItem;
 
-public class DeleteBasketItemCommandHandler(IDistributedCache distributedCache)
+public class DeleteBasketItemCommandHandler(IBasketStore basketStore)
     : IRequestHandler<DeleteBasketItemCommand, ServiceResult>
 {
     public async Task<ServiceResult> Handle(DeleteBasketItemCommand request, CancellationToken cancellationToken)
     {
-        var cacheKey = string.Format(BasketConst.BasketCacheKey, BasketConst.TestUserId);
+        var basket = await basketStore.GetAsync(cancellationToken);
 
-        var basketAsJson = await distributedCache.GetStringAsync(cacheKey, cancellationToken);
-
-        if (string.IsNullOrEmpty(basketAsJson))
+        if (basket is null)
         {
             return ServiceResult.Error("Basket not found", HttpStatusCode.NotFound,
                 "The user doesn't have a basket");
         }
-
-        var basket = JsonSerializer.Deserialize<BasketData>(basketAsJson) ?? new BasketData();
 
         var basketItem = basket.Items.FirstOrDefault(x => x.CourseId == request.CourseId);
 
@@ -34,14 +28,14 @@ public class DeleteBasketItemCommandHandler(IDistributedCache distributedCache)
 
         basket.Items.Remove(basketItem);
 
-        // an empty basket is not kept in redis
+        // an empty basket is not kept
         if (basket.Items.Count == 0)
         {
-            await distributedCache.RemoveAsync(cacheKey, cancellationToken);
+            await basketStore.DeleteAsync(cancellationToken);
         }
         else
         {
-            await distributedCache.SetStringAsync(cacheKey, JsonSerializer.Serialize(basket), cancellationToken);
+            await basketStore.SaveAsync(basket, cancellationToken);
         }
 
         return ServiceResult.SuccessAsNoContent();

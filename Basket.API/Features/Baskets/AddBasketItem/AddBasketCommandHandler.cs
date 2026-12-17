@@ -1,24 +1,16 @@
 using System.Net;
-using System.Text.Json;
-using Basket.API.Constants;
+using Basket.API.Repositories;
 using MediatR;
 using MicroService.Shared;
-using Microsoft.Extensions.Caching.Distributed;
 
 namespace Basket.API.Features.Baskets.AddBasketItem;
 
-public class AddBasketCommandHandler(IDistributedCache distributedCache)
+public class AddBasketCommandHandler(IBasketStore basketStore)
     : IRequestHandler<AddBasketCommand, ServiceResult>
 {
     public async Task<ServiceResult> Handle(AddBasketCommand request, CancellationToken cancellationToken)
     {
-        var cacheKey = string.Format(BasketConst.BasketCacheKey, BasketConst.TestUserId);
-
-        var basketAsJson = await distributedCache.GetStringAsync(cacheKey, cancellationToken);
-
-        var basket = string.IsNullOrEmpty(basketAsJson)
-            ? new BasketData()
-            : JsonSerializer.Deserialize<BasketData>(basketAsJson) ?? new BasketData();
+        var basket = await basketStore.GetAsync(cancellationToken) ?? new BasketData();
 
         // a course can only be bought once, so it can't be added to the basket twice
         if (basket.Items.Any(x => x.CourseId == request.CourseId))
@@ -33,7 +25,7 @@ public class AddBasketCommandHandler(IDistributedCache distributedCache)
         // if a coupon is already applied, the new item gets the discount too
         basket.ApplyAvailableDiscount();
 
-        await distributedCache.SetStringAsync(cacheKey, JsonSerializer.Serialize(basket), cancellationToken);
+        await basketStore.SaveAsync(basket, cancellationToken);
 
         return ServiceResult.SuccessAsNoContent();
     }
