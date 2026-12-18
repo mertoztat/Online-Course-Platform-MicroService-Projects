@@ -41,6 +41,20 @@
     depends_on:
       - mongo.db.discount
 
+  order.api:
+    image: order.api
+    container_name: order.api.container
+    build:
+      context: .
+      dockerfile: Order.API/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - PostgresOptions__ConnectionString=Host=postgres.db.order;Port=5432;Database=order-db;Username=${POSTGRES_USERNAME};Password=${POSTGRES_PASSWORD}
+    ports:
+      - "5005:8080"
+    depends_on:
+      - postgres.db.order
+
   file.api:
     image: file.api
     container_name: file.api.container
@@ -98,6 +112,28 @@
     depends_on:
       - mongo.db.discount
 
+  postgres.db.order:
+    image: postgres:16-alpine
+    container_name: postgres.db.order.container
+    environment:
+      POSTGRES_USER: ${POSTGRES_USERNAME:?POSTGRES_USERNAME is required, set it in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required, set it in .env}
+      POSTGRES_DB: order-db
+    ports:
+      - "27036:5432"
+    volumes:
+      - postgres.db.order.volume:/var/lib/postgresql/data
+
+  postgres.db.order.ui:
+    image: adminer:4
+    container_name: postgres.db.order.ui.container
+    ports:
+      - "27037:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres.db.order
+    depends_on:
+      - postgres.db.order
+
   redis.db.basket:
     image: redis:7.0-alpine
     container_name: redis.db.basket.container
@@ -127,4 +163,5 @@ volumes:
   mongo.db.catalog.volume:
   mongo.db.discount.volume:
   file.api.volume:
+  postgres.db.order.volume:
   redis.db.basket.volume:
