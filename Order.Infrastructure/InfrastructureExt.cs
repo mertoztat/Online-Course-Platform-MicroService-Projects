@@ -18,7 +18,8 @@ public static class InfrastructureExt
         services.AddDbContext<AppDbContext>((provider, options) =>
         {
             var postgresOptions = provider.GetRequiredService<IOptions<PostgresOptions>>().Value;
-            options.UseNpgsql(postgresOptions.ConnectionString);
+            // the names of the columns, keys and indexes are written in snake_case (buyer_id), the PostgreSQL way
+            options.UseNpgsql(postgresOptions.ConnectionString).UseSnakeCaseNamingConvention();
         });
 
         return services;
