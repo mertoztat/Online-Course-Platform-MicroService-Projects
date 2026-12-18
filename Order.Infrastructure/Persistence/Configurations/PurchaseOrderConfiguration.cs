@@ -25,7 +25,24 @@ public class PurchaseOrderConfiguration : IEntityTypeConfiguration<PurchaseOrder
         builder.Property(x => x.Created).IsRequired();
         builder.Property(x => x.TotalPrice).IsRequired().HasPrecision(18, 2);
         builder.Property(x => x.TotalPriceWithAppliedDiscount).IsRequired().HasPrecision(18, 2);
-        builder.Ignore(x => x.Address);
-        builder.Ignore(x => x.Items);
+        // Address has no identity of its own: it is saved in the same row of the order (4 columns), not in a table of its own
+        builder.OwnsOne(x => x.Address, address =>
+        {
+            address.Property(x => x.Line).IsRequired().HasMaxLength(Address.LineMaxLength);
+            address.Property(x => x.District).IsRequired().HasMaxLength(Address.DistrictMaxLength);
+            address.Property(x => x.City).IsRequired().HasMaxLength(Address.CityMaxLength);
+            address.Property(x => x.ZipCode).IsRequired().HasMaxLength(Address.ZipCodeMaxLength);
+        });
+        // an order always has an address
+        builder.Navigation(x => x.Address).IsRequired();
+
+        // one order has many lines. The line doesn't know its order (no property for it), so the foreign key is a shadow property
+        builder.HasMany(x => x.Items)
+            .WithOne()
+            .HasForeignKey("PurchaseOrderId")
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
+        // the list is reached through the private field _items, not through the read only property
+        builder.Navigation(x => x.Items).UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }
