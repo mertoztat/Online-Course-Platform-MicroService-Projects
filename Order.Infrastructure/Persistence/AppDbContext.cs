@@ -1,11 +1,12 @@
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
+using Order.Domain.Entities;
 
 namespace Order.Infrastructure.Persistence;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
-    // DbSet<...> properties are added together with the entities (Order.Domain)
+    public DbSet<PurchaseOrder> PurchaseOrders { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
