@@ -43,6 +43,9 @@ public class PurchaseOrderConfiguration : IEntityTypeConfiguration<PurchaseOrder
             .IsRequired()
             .OnDelete(DeleteBehavior.Cascade);
         // the list is reached through the private field _items, not through the read only property
-        builder.Navigation(x => x.Items).UsePropertyAccessMode(PropertyAccessMode.Field);
+        // an order is always loaded as a whole: an order without its lines would break its rules (MarkAsPaid would say
+        // "an order without a line can't be paid" for an order that has lines). Only the queries that load orders as entities
+        // are affected: lists have to be projections (Select) with paging and batch jobs have to work in groups
+        builder.Navigation(x => x.Items).UsePropertyAccessMode(PropertyAccessMode.Field).AutoInclude();
     }
 }

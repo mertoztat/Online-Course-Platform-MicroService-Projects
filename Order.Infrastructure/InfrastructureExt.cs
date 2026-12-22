@@ -2,8 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Order.Application.Contracts;
+using Order.Application.Contracts.Persistence;
 using Order.Infrastructure.Options;
 using Order.Infrastructure.Persistence;
+using Order.Infrastructure.Persistence.Repositories;
 using Order.Infrastructure.Services;
 
 namespace Order.Infrastructure;
@@ -29,6 +31,9 @@ public static class InfrastructureExt
 
         services.AddSingleton<IOrderCodeGenerator, OrderCodeGenerator>();
         services.AddSingleton<IIdGenerator, NewIdGenerator>();
+
+        // IGenericRepository<PurchaseOrder> and any other IGenericRepository<T> are given by the same class
+        services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 
         return services;
     }
