@@ -55,6 +55,17 @@
     depends_on:
       - postgres.db.order
 
+  payment.api:
+    image: payment.api
+    container_name: payment.api.container
+    build:
+      context: .
+      dockerfile: Payment.API/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    ports:
+      - "5006:8080"
+
   file.api:
     image: file.api
     container_name: file.api.container

@@ -1,0 +1,26 @@
+using MicroService.Shared.Extension;
+using Payment.API;
+using Payment.API.Features.Payments;
+using Payment.API.Options;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddOptionsExt();
+builder.Services.AddPaymentServiceExt();
+
+builder.Services.AddVersioningExt();
+builder.Services.AddSwaggerExt();
+builder.Services.AddCommonServiceExtension(typeof(PaymentAssembly));
+
+var app = builder.Build();
+
+app.AddPaymentGroupEndpointExtension();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwaggerExt();
+}
+
+app.UseHttpsRedirection();
+
+app.Run();
