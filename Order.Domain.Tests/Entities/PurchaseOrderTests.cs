@@ -249,14 +249,85 @@ public class PurchaseOrderTests
         }
 
         [Fact]
-        public void A_hundred_percent_discount_makes_the_amount_to_pay_zero()
+        public void A_hundred_percent_discount_is_rejected_and_changes_nothing()
         {
             var order = OrderWithItem("599.90");
+            order.ApplyDiscount(new Percentage(20m));
 
-            order.ApplyDiscount(new Percentage(100m));
+            var exception = Assert.Throws<DomainException>(() => order.ApplyDiscount(new Percentage(100m)));
 
-            Assert.Equal(599.90m, order.TotalPrice);
-            Assert.Equal(0m, order.TotalPriceWithAppliedDiscount);
+            Assert.Equal("The discount must be less than 100%", exception.Message);
+            Assert.Equal(new Percentage(20m), order.DiscountRate);
+            Assert.Equal(479.92m, order.TotalPriceWithAppliedDiscount);
+        }
+
+        [Fact]
+        public void A_hundred_percent_discount_is_rejected_on_an_order_without_items_too()
+        {
+            var order = NewOrder();
+
+            Assert.Throws<DomainException>(() => order.ApplyDiscount(new Percentage(100m)));
+
+            Assert.Null(order.DiscountRate);
+        }
+
+        [Fact]
+        public void The_biggest_discount_that_leaves_something_to_pay_is_accepted()
+        {
+            var order = OrderWithItem("100");
+
+            order.ApplyDiscount(new Percentage(99.99m));
+
+            Assert.Equal(0.01m, order.TotalPriceWithAppliedDiscount);
+        }
+
+        [Fact]
+        public void A_discount_that_rounds_the_amount_to_zero_is_rejected_and_changes_nothing()
+        {
+            var order = OrderWithItem("1");
+
+            // 1.00 * 0.40% = 0.004 -> 0.00
+            var exception = Assert.Throws<DomainException>(() => order.ApplyDiscount(new Percentage(99.60m)));
+
+            Assert.Equal("The amount to pay must be greater than 0", exception.Message);
+            Assert.Null(order.DiscountRate);
+            Assert.Equal(1m, order.TotalPriceWithAppliedDiscount);
+        }
+
+        [Fact]
+        public void A_discount_whose_line_rounds_up_to_one_cent_is_accepted()
+        {
+            var order = OrderWithItem("1");
+
+            // 1.00 * 0.50% = 0.005 -> 0.01 (half rounds away from zero)
+            order.ApplyDiscount(new Percentage(99.50m));
+
+            Assert.Equal(0.01m, order.TotalPriceWithAppliedDiscount);
+        }
+
+        [Fact]
+        public void An_item_that_rounds_to_zero_as_the_only_line_is_rejected_and_not_added()
+        {
+            var order = NewOrder();
+            order.ApplyDiscount(new Percentage(99.60m));
+
+            var exception = Assert.Throws<DomainException>(() => order.AddItem(Guid.NewGuid(), "C# Course", 1m));
+
+            Assert.Equal("The amount to pay must be greater than 0", exception.Message);
+            Assert.Empty(order.Items);
+            Assert.Equal(0m, order.TotalPrice);
+        }
+
+        [Fact]
+        public void An_item_that_rounds_to_zero_is_accepted_when_the_order_still_has_something_to_pay()
+        {
+            var order = OrderWithItem("100");
+            order.ApplyDiscount(new Percentage(99.60m));
+
+            order.AddItem(Guid.NewGuid(), "C# Course", 1m);
+
+            Assert.Equal(2, order.Items.Count);
+            Assert.Equal(0.40m, order.TotalPriceWithAppliedDiscount);
         }
     }
 

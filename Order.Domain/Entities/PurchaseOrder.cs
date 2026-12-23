@@ -100,7 +100,12 @@ public sealed class PurchaseOrder : BaseEntity
             throw new DomainException("The product is already in the order");
         }
 
-        _items.Add(OrderItem.Create(productId, productName, unitPrice));
+        var item = OrderItem.Create(productId, productName, unitPrice);
+
+        // a line that rounds to 0 after the discount can't be the only one that is paid for
+        EnsureAmountToPayIsPositive(_items.Sum(x => x.DiscountedPrice(DiscountRate)) + item.DiscountedPrice(DiscountRate));
+
+        _items.Add(item);
 
         RecalculateTotals();
     }
@@ -109,6 +114,18 @@ public sealed class PurchaseOrder : BaseEntity
     public void ApplyDiscount(Percentage discountRate)
     {
         EnsureWaitingForPayment();
+
+        // a free order would never go to the payment service, so there is no such order
+        if (discountRate.Value >= 100)
+        {
+            throw new DomainException("The discount must be less than 100%");
+        }
+
+        // rounding can bring the amount to 0 even with a smaller rate (1.00 with 99.60% is 0.004 = 0.00)
+        if (_items.Count > 0)
+        {
+            EnsureAmountToPayIsPositive(_items.Sum(x => x.DiscountedPrice(discountRate)));
+        }
 
         DiscountRate = discountRate;
 
@@ -146,6 +163,14 @@ public sealed class PurchaseOrder : BaseEntity
         if (Status != OrderStatus.WaitingForPayment)
         {
             throw new DomainException($"The order can't be changed because its status is {Status}");
+        }
+    }
+
+    private static void EnsureAmountToPayIsPositive(decimal amountToPay)
+    {
+        if (amountToPay <= 0)
+        {
+            throw new DomainException("The amount to pay must be greater than 0");
         }
     }
 
