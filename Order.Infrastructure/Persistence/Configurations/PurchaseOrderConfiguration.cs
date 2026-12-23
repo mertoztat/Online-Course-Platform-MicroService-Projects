@@ -23,6 +23,7 @@ public class PurchaseOrderConfiguration : IEntityTypeConfiguration<PurchaseOrder
             .HasPrecision(5, 2);
         builder.Property(x => x.PaymentId);
         builder.Property(x => x.Created).IsRequired();
+        builder.Property<uint>("xmin").IsRowVersion();
         builder.Property(x => x.TotalPrice).IsRequired().HasPrecision(18, 2);
         builder.Property(x => x.TotalPriceWithAppliedDiscount).IsRequired().HasPrecision(18, 2);
         // Address has no identity of its own: it is saved in the same row of the order (4 columns), not in a table of its own

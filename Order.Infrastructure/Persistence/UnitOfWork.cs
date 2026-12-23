@@ -10,7 +10,16 @@ public class UnitOfWork(AppDbContext context) : IUnitOfWork, IDisposable, IAsync
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken)
     {
-        return await context.SaveChangesAsync(cancellationToken);
+        try
+        {
+            return await context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException exception)
+        {
+            context.ChangeTracker.Clear();
+
+            throw new ConcurrencyException("The data was changed by someone else, read it again and retry", exception);
+        }
     }
 
     public async Task BeginTransactionAsync(CancellationToken cancellationToken)
