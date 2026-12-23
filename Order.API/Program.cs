@@ -1,4 +1,5 @@
 using MicroService.Shared.Extension;
+using Order.API.Endpoints.Orders;
 using Order.Application;
 using Order.Infrastructure;
 
@@ -12,6 +13,8 @@ builder.Services.AddSwaggerExt();
 builder.Services.AddCommonServiceExtension(typeof(ApplicationAssembly));
 
 var app = builder.Build();
+
+app.AddOrderGroupEndpointExtension();
 
 if (app.Environment.IsDevelopment())
 {
