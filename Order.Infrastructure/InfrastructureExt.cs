@@ -1,9 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using MicroService.Shared.Extension;
 using Microsoft.Extensions.Options;
 using Order.Application.Contracts;
+using Order.Application.Contracts.Payments;
 using Order.Application.Contracts.Persistence;
 using Order.Infrastructure.Options;
+using Order.Infrastructure.Payments;
 using Order.Infrastructure.Persistence;
 using Order.Infrastructure.Persistence.Repositories;
 using Order.Infrastructure.Services;
@@ -19,10 +22,8 @@ public static class InfrastructureExt
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        services.AddOptions<PaymentOptions>()
-            .BindConfiguration(nameof(PaymentOptions))
-            .ValidateOnStart();
-        services.AddSingleton<IValidateOptions<PaymentOptions>, PaymentOptionsValidator>();
+        services.AddServiceClientExt<IPaymentApi, PaymentApiOptions>();
+        services.AddTransient<IPaymentService, PaymentService>();
 
         services.AddDbContext<AppDbContext>((provider, options) =>
         {

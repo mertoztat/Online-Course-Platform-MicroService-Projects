@@ -50,6 +50,7 @@
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - PostgresOptions__ConnectionString=Host=postgres.db.order;Port=5432;Database=order-db;Username=${POSTGRES_USERNAME};Password=${POSTGRES_PASSWORD}
+      - PaymentApiOptions__BaseUrl=http://payment.api:8080
     ports:
       - "5005:8080"
     depends_on:
