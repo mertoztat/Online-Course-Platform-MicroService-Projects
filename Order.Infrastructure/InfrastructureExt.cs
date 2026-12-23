@@ -19,6 +19,11 @@ public static class InfrastructureExt
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
+        services.AddOptions<PaymentOptions>()
+            .BindConfiguration(nameof(PaymentOptions))
+            .ValidateOnStart();
+        services.AddSingleton<IValidateOptions<PaymentOptions>, PaymentOptionsValidator>();
+
         services.AddDbContext<AppDbContext>((provider, options) =>
         {
             var postgresOptions = provider.GetRequiredService<IOptions<PostgresOptions>>().Value;
