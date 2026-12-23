@@ -3,8 +3,10 @@ using Microsoft.Extensions.DependencyInjection;
 using MicroService.Shared.Extension;
 using Microsoft.Extensions.Options;
 using Order.Application.Contracts;
+using Order.Application.Contracts.Baskets;
 using Order.Application.Contracts.Payments;
 using Order.Application.Contracts.Persistence;
+using Order.Infrastructure.Baskets;
 using Order.Infrastructure.Options;
 using Order.Infrastructure.Payments;
 using Order.Infrastructure.Persistence;
@@ -24,6 +26,9 @@ public static class InfrastructureExt
 
         services.AddServiceClientExt<IPaymentApi, PaymentApiOptions>();
         services.AddTransient<IPaymentService, PaymentService>();
+
+        services.AddServiceClientExt<IBasketApi, BasketApiOptions>();
+        services.AddTransient<IBasketService, BasketService>();
 
         services.AddDbContext<AppDbContext>((provider, options) =>
         {
