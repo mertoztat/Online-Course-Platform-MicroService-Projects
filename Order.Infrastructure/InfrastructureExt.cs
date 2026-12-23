@@ -34,6 +34,7 @@ public static class InfrastructureExt
 
         // IGenericRepository<PurchaseOrder> and any other IGenericRepository<T> are given by the same class
         services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;
     }
