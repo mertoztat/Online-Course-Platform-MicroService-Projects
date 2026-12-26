@@ -12,6 +12,7 @@ COPY ["Order.API/Order.API.csproj", "Order.API/"]
 COPY ["Order.Application/Order.Application.csproj", "Order.Application/"]
 COPY ["Order.Domain/Order.Domain.csproj", "Order.Domain/"]
 COPY ["Order.Infrastructure/Order.Infrastructure.csproj", "Order.Infrastructure/"]
+COPY ["MicroService.Bus/MicroService.Bus.csproj", "MicroService.Bus/"]
 COPY ["MicroService.Shared/MicroService.Shared.csproj", "MicroService.Shared/"]
 RUN dotnet restore "Order.API/Order.API.csproj"
 COPY . .

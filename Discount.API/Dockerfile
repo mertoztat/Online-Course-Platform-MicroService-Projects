@@ -7,8 +7,9 @@ EXPOSE 8081
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-# Discount.API references MicroService.Shared, so its project file is copied before the restore step too
+# the referenced project files are copied before the restore step too
 COPY ["Discount.API/Discount.API.csproj", "Discount.API/"]
+COPY ["MicroService.Bus/MicroService.Bus.csproj", "MicroService.Bus/"]
 COPY ["MicroService.Shared/MicroService.Shared.csproj", "MicroService.Shared/"]
 RUN dotnet restore "Discount.API/Discount.API.csproj"
 COPY . .

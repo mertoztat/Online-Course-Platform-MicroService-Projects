@@ -8,12 +8,13 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.28"/>
+        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.28" />
         <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="8.0.30" />
     </ItemGroup>
 
     <ItemGroup>
       <ProjectReference Include="..\MicroService.Shared\MicroService.Shared.csproj" />
+      <ProjectReference Include="..\MicroService.Bus\MicroService.Bus.csproj" />
     </ItemGroup>
 
 </Project>

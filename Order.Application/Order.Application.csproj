@@ -10,6 +10,7 @@
         <ProjectReference Include="..\Order.Domain\Order.Domain.csproj" />
         <!-- ServiceResult, the validation pipeline behavior and the MediatR / FluentValidation / AutoMapper packages -->
         <ProjectReference Include="..\MicroService.Shared\MicroService.Shared.csproj" />
+        <ProjectReference Include="..\MicroService.Bus\MicroService.Bus.csproj" />
     </ItemGroup>
 
 </Project>
