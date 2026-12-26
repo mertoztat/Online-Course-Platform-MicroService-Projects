@@ -1,6 +1,8 @@
 using System.Net;
 using MediatR;
 using MicroService.Shared;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using Order.Application.Contracts;
 using Order.Application.Contracts.Baskets;
 using Order.Application.Contracts.Payments;
@@ -18,7 +20,8 @@ public class CreateOrderCommandHandler(
     IUnitOfWork unitOfWork,
     IIdGenerator idGenerator,
     IOrderCodeGenerator codeGenerator,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    ILogger<CreateOrderCommandHandler> logger)
     : IRequestHandler<CreateOrderCommand, ServiceResult<CreateOrderResponse>>
 {
     private const int MaxCodeAttempts = 3;
@@ -67,9 +70,21 @@ public class CreateOrderCommandHandler(
         await orders.AddAsync(order, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var paymentId = await paymentService.PayAsync(
-            new PaymentRequest(order.Id, order.Code, order.BuyerId, order.TotalPriceWithAppliedDiscount),
-            cancellationToken);
+        Guid paymentId;
+
+        try
+        {
+            paymentId = await paymentService.PayAsync(
+                new PaymentRequest(order.Id, order.Code, order.BuyerId, order.TotalPriceWithAppliedDiscount),
+                cancellationToken);
+        }
+        catch (PaymentRequestFailedException exception)
+        {
+            // the answer to the buyer has no technical detail, so the reason is kept in the log
+            logger.LogError(exception, "The payment of the order {OrderId} failed", order.Id);
+
+            return PaymentNotConfirmed(order);
+        }
 
         order.MarkAsPaid(paymentId);
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -78,6 +93,26 @@ public class CreateOrderCommandHandler(
             order.TotalPriceWithAppliedDiscount);
 
         return ServiceResult<CreateOrderResponse>.SuccessAsCreated(response, $"/api/v1/orders/{order.Id}");
+    }
+
+    // the order is already saved, so the answer says which one it is. "Not confirmed" and not "failed":
+    // after a timeout the payment may have been taken anyway.
+    // 502 and not 503 (the answer of an unavailable basket): there nothing was saved, here an order exists
+    private static ServiceResult<CreateOrderResponse> PaymentNotConfirmed(PurchaseOrder order)
+    {
+        var problem = new ProblemDetails
+        {
+            Title = "The payment could not be confirmed",
+            Detail = $"The order {order.Code} is saved and is waiting for the payment",
+            Status = (int)HttpStatusCode.BadGateway,
+            Extensions =
+            {
+                ["orderId"] = order.Id,
+                ["orderCode"] = order.Code
+            }
+        };
+
+        return ServiceResult<CreateOrderResponse>.Error(problem, HttpStatusCode.BadGateway);
     }
 
     private async Task<string?> GenerateUniqueCodeAsync(CancellationToken cancellationToken)

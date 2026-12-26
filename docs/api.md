@@ -57,6 +57,9 @@ The server generates the file name.
 Items are read from the basket → the order is saved as `WaitingForPayment` → Payment is asked to charge → it becomes
 `Paid`. An order with nothing to pay is refused.
 
+If the payment can't be confirmed the answer is `502` with `orderId` and `orderCode`, and the order stays
+`WaitingForPayment`.
+
 `status` is `WaitingForPayment`, `Paid` or `Cancelled`. The order of another user answers `404`, like an unknown order.
 
 ## Payment

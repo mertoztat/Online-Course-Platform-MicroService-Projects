@@ -1,4 +1,5 @@
 using System.Net;
+using Microsoft.Extensions.Logging.Abstractions;
 using Order.Application.Contracts.Baskets;
 using Order.Application.Contracts.Payments;
 using Order.Application.Features.Orders.Create;
@@ -38,7 +39,8 @@ public class CreateOrderCommandHandlerTests
     private Task<MicroService.Shared.ServiceResult<CreateOrderResponse>> Handle()
     {
         var handler = new CreateOrderCommandHandler(_basket, _payment, _orders, _unitOfWork,
-            new FixedIdGenerator(OrderId), _codes, new FixedTimeProvider(Now));
+            new FixedIdGenerator(OrderId), _codes, new FixedTimeProvider(Now),
+            NullLogger<CreateOrderCommandHandler>.Instance);
 
         return handler.Handle(Command(), CancellationToken.None);
     }
@@ -205,12 +207,18 @@ public class CreateOrderCommandHandlerTests
     }
 
     [Fact]
-    public async Task When_the_payment_fails_the_order_stays_saved_and_waiting_for_the_payment()
+    public async Task When_the_payment_fails_the_order_stays_waiting_and_the_answer_says_which_order_it_is()
     {
         _basket.Basket = TwoCourses();
         _payment.Fails = true;
 
-        await Assert.ThrowsAsync<PaymentRequestFailedException>(Handle);
+        var result = await Handle();
+
+        Assert.Equal(HttpStatusCode.BadGateway, result.Status);
+        Assert.Null(result.Data);
+        Assert.Equal((int)HttpStatusCode.BadGateway, result.Fail!.Status);
+        Assert.Equal(OrderId, result.Fail.Extensions["orderId"]);
+        Assert.Equal("1234567890", result.Fail.Extensions["orderCode"]);
 
         var order = Assert.Single(_orders.Added);
         Assert.Equal(OrderStatus.WaitingForPayment, order.Status);

@@ -57,6 +57,9 @@ Dosya adını sunucu üretir.
 Kalemler sepetten okunur → sipariş `WaitingForPayment` olarak kaydedilir → Payment'tan ödeme istenir → `Paid` olur.
 Ödenecek tutarı sıfır olan sipariş kabul edilmez.
 
+Ödeme doğrulanamazsa cevap `orderId` ve `orderCode` ile birlikte `502` olur, sipariş `WaitingForPayment` durumunda
+kalır.
+
 `status` değeri `WaitingForPayment`, `Paid` ya da `Cancelled` olur. Başkasının siparişi, olmayan sipariş gibi `404` döner.
 
 ## Payment
