@@ -17,7 +17,8 @@ public class CreateDiscountCommandValidator : AbstractValidator<CreateDiscountCo
 
         RuleFor(x => x.Rate)
             .GreaterThan(0).WithMessage("{PropertyName} must be greater than 0")
-            .LessThanOrEqualTo(100).WithMessage("{PropertyName} can't be greater than 100")
+            // 100 would make the order free, and an order without an amount to pay is refused
+            .LessThan(100).WithMessage("{PropertyName} must be less than 100")
             .PrecisionScale(5, 2, false).WithMessage("{PropertyName} can have at most 2 decimal places");
 
         RuleFor(x => x.UserId)
