@@ -22,7 +22,11 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerExt();
 }
 
-app.UseHttpsRedirection();
+// not in development: the services call each other over http, and a redirect to https drops the token
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseAuthentication();
 app.UseAuthorization();
