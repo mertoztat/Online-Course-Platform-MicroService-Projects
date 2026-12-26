@@ -9,7 +9,7 @@ Altyapı Docker'da, uygulamalar Rider'dan ya da terminalden çalışır; böylec
 `.env`'i [hızlı başlangıçtaki](../../README.tr.md#hızlı-başlangıç) gibi oluştur, sonra:
 
 ```bash
-docker compose up -d keycloak mongo.db.catalog mongo.db.discount redis.db.basket postgres.db.order
+docker compose up -d keycloak mongo.db.catalog mongo.db.discount redis.db.basket postgres.db.order rabbitmq
 # arayüzler (isteğe bağlı)
 docker compose up -d mongo.db.catalog.ui mongo.db.discount.ui redis.db.basket.ui postgres.db.order.ui
 ```
@@ -22,6 +22,7 @@ docker compose up -d mongo.db.catalog.ui mongo.db.discount.ui redis.db.basket.ui
 | Redis / arayüzü | `localhost:6379` / http://localhost:27033 |
 | PostgreSQL (Order) | `localhost:27036` |
 | PostgreSQL (Keycloak) | `localhost:27038` |
+| RabbitMQ / yönetim arayüzü | `localhost:5672` / http://localhost:15672 |
 | Adminer (PostgreSQL arayüzü) | http://localhost:27037 |
 
 ## 2. User-secrets

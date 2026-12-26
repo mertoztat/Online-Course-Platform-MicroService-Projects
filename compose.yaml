@@ -261,6 +261,21 @@
     depends_on:
       - redis.db.basket
 
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: rabbitmq.container
+    # rabbitmq keeps its data under the host name, a fixed one keeps the queues when the container is recreated
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:?RABBITMQ_USERNAME is required, set it in .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?RABBITMQ_PASSWORD is required, set it in .env}
+    ports:
+      # 5672 is used by the services, 15672 is the management screen
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq.volume:/var/lib/rabbitmq
+
 volumes:
   mongo.db.catalog.volume:
   mongo.db.discount.volume:
@@ -268,3 +283,4 @@ volumes:
   postgres.db.order.volume:
   postgres.db.keycloak.volume:
   redis.db.basket.volume:
+  rabbitmq.volume:
