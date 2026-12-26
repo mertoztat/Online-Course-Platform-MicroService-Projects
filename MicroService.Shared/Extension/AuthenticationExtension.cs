@@ -1,3 +1,6 @@
+using System.Security.Claims;
+using System.Text.Json;
+using MicroService.Shared.Identity;
 using MicroService.Shared.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.DependencyInjection;
@@ -50,12 +53,56 @@ public static class AuthenticationExtension
                     RequireExpirationTime = true,
                     ClockSkew = ClockSkew,
 
-                    NameClaimType = "preferred_username"
+                    NameClaimType = KeycloakClaims.UserName,
+                    RoleClaimType = KeycloakClaims.Roles
+                };
+
+                bearer.Events = new JwtBearerEvents
+                {
+                    OnTokenValidated = context =>
+                    {
+                        AddRoleClaims(context.Principal);
+                        return Task.CompletedTask;
+                    }
                 };
             });
 
-        services.AddAuthorization();
+        services.AddAuthorization(options =>
+        {
+            options.AddPolicy(AuthPolicies.User, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireAssertion(context => !context.User.HasClaim(x => x.Type == KeycloakClaims.ClientId)));
+
+            options.AddPolicy(AuthPolicies.Admin, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireRole(AuthPolicies.Admin));
+        });
+
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUser, CurrentUser>();
 
         return services;
+    }
+
+    // Keycloak puts the roles inside "realm_access", .NET expects one claim per role
+    private static void AddRoleClaims(ClaimsPrincipal? principal)
+    {
+        if (principal?.Identity is not ClaimsIdentity identity ||
+            identity.FindFirst(KeycloakClaims.RealmAccess)?.Value is not { } realmAccess)
+        {
+            return;
+        }
+
+        using var json = JsonDocument.Parse(realmAccess);
+
+        if (!json.RootElement.TryGetProperty(KeycloakClaims.Roles, out var roles))
+        {
+            return;
+        }
+
+        foreach (var role in roles.EnumerateArray())
+        {
+            identity.AddClaim(new Claim(KeycloakClaims.Roles, role.GetString()!));
+        }
     }
 }
