@@ -58,7 +58,7 @@ dotnet run --project Payment.API  --launch-profile http   # http://localhost:513
 
 ## 5. İstek dosyaları
 
-Token'ları `Keycloak.http` alır, her servisin de kendi `.http` dosyası vardır (JetBrains HTTP client, ortam `dev`).
+Token'ları `Keycloak.http` alır, Payment dışındaki her servisin de kendi `.http` dosyası vardır (JetBrains HTTP client, ortam `dev`).
 Secret'lar repo kökündeki `http-client.private.env.json` dosyasından okunur (git'e girmez). Değerler `.env`'dekilerle
 aynıdır:
 

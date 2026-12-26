@@ -83,7 +83,7 @@ sequenceDiagram
 | Basket | Her kullanıcının sepeti ve kuponu | Redis | 5002 |
 | Discount | Kupon kodları | MongoDB | 5003 |
 | File | Görsel yükleme ve sunma | Volume | 5004 |
-| Order | Sipariş oluşturma ve sipariş kuralları | PostgreSQL | 5005 |
+| Order | Sipariş oluşturma, sipariş geçmişi ve sipariş kuralları | PostgreSQL | 5005 |
 | Payment | Ödeme (sahte sağlayıcı) | Bellek | 5006 |
 
 ## Teknolojiler
@@ -176,17 +176,18 @@ keycloak/import/          kod olarak realm
 dotnet test
 ```
 
-144 birim testi sipariş alan modelini ve sipariş senaryolarını kapsar.
+155 birim testi sipariş alan modelini ve sipariş senaryolarını kapsar.
 
 ## Yol haritası
 
 - [x] Kendi veritabanı olan servisler ve API gateway
 - [x] Keycloak ile kimlik doğrulama, role ve sahipliğe göre yetkilendirme
 - [x] Fiyat ve indirimin sunucuda hesaplanması
+- [x] Sipariş geçmişi: kullanıcının kendi siparişleri için sayfalı liste ve detay
 - [x] Kod olarak Keycloak realm'i ve Docker ortamı
 - [ ] RabbitMQ / MassTransit ile mesajlaşma (ödemeden sonra sepeti temizleme)
 - [ ] Ödeme isteğinin yalnızca Order servisinden kabul edilmesi (client credentials)
-- [ ] Ödenmemiş siparişleri iptal eden iş; sipariş listeleme ve getirme uçları
+- [ ] Ödenmemiş siparişleri iptal eden iş
 - [ ] Kupon kullanım limiti ve yönetimi, hız sınırı
 - [ ] Gateway arkasında herkese açık görsel adresleri
 - [ ] Web uygulaması, CI hattı, diğer servislerin testleri, gözlemlenebilirlik

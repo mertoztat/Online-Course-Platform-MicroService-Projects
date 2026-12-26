@@ -83,7 +83,7 @@ sequenceDiagram
 | Basket | Basket and coupon of each user | Redis | 5002 |
 | Discount | Coupon codes | MongoDB | 5003 |
 | File | Image upload and serving | Volume | 5004 |
-| Order | Order creation and order rules | PostgreSQL | 5005 |
+| Order | Order creation, order history and order rules | PostgreSQL | 5005 |
 | Payment | Payments (mock provider) | In memory | 5006 |
 
 ## Tech stack
@@ -176,17 +176,18 @@ keycloak/import/          realm as code
 dotnet test
 ```
 
-144 unit tests cover the order domain and the order use cases.
+155 unit tests cover the order domain and the order use cases.
 
 ## Roadmap
 
 - [x] Services with their own databases and an API gateway
 - [x] Authentication and role / ownership based authorization with Keycloak
 - [x] Server-side price and discount calculation
+- [x] Order history: paged list and detail of the user's own orders
 - [x] Keycloak realm as code and a Dockerized environment
 - [ ] Messaging with RabbitMQ / MassTransit (clear the basket after payment)
 - [ ] Accept payment requests only from the Order service (client credentials)
-- [ ] Job that cancels unpaid orders; endpoints to list and get orders
+- [ ] Job that cancels unpaid orders
 - [ ] Coupon usage limits and management, rate limiting
 - [ ] Public image URLs behind the gateway
 - [ ] Web application, CI pipeline, tests for the other services, observability

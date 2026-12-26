@@ -51,9 +51,13 @@ The server generates the file name.
 | Action | Route | Access |
 |---|---|---|
 | Create an order: `{ "address": { "line", "district", "city", "zipCode" } }` | `POST api/v1/orders` | user |
+| List own orders, newest first (`page` from 1, `pageSize` 1-50, default 20) | `GET api/v1/orders` | user |
+| Get one own order with its items and address | `GET api/v1/orders/{id}` | user |
 
 Items are read from the basket → the order is saved as `WaitingForPayment` → Payment is asked to charge → it becomes
 `Paid`. An order with nothing to pay is refused.
+
+`status` is `WaitingForPayment`, `Paid` or `Cancelled`. The order of another user answers `404`, like an unknown order.
 
 ## Payment
 

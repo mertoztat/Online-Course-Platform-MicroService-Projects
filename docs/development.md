@@ -58,7 +58,7 @@ dotnet run --project Payment.API  --launch-profile http   # http://localhost:513
 
 ## 5. Request files
 
-`Keycloak.http` gets the tokens and each service has its own `.http` file (JetBrains HTTP client, environment `dev`).
+`Keycloak.http` gets the tokens and every service except Payment has its own `.http` file (JetBrains HTTP client, environment `dev`).
 The secrets are read from `http-client.private.env.json` in the repository root, which is git-ignored. Its values are the
 same as in `.env`:
 

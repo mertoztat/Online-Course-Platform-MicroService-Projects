@@ -51,9 +51,13 @@ Dosya adını sunucu üretir.
 | İşlem | Adres | Yetki |
 |---|---|---|
 | Sipariş oluştur: `{ "address": { "line", "district", "city", "zipCode" } }` | `POST api/v1/orders` | kullanıcı |
+| Kendi siparişlerini listele, yeniden eskiye (`page` 1'den başlar, `pageSize` 1-50, varsayılan 20) | `GET api/v1/orders` | kullanıcı |
+| Kendi siparişini kalemleri ve adresiyle getir | `GET api/v1/orders/{id}` | kullanıcı |
 
 Kalemler sepetten okunur → sipariş `WaitingForPayment` olarak kaydedilir → Payment'tan ödeme istenir → `Paid` olur.
 Ödenecek tutarı sıfır olan sipariş kabul edilmez.
+
+`status` değeri `WaitingForPayment`, `Paid` ya da `Cancelled` olur. Başkasının siparişi, olmayan sipariş gibi `404` döner.
 
 ## Payment
 

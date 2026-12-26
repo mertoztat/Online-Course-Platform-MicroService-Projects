@@ -1,0 +1,30 @@
+@Order.API_HostAddress = http://localhost:5120
+# run the token requests in Keycloak.http first ("dev" environment), a token lives 5 minutes
+# the id of an order of the current user (from the list or from the answer of the create request)
+@orderId = 00000000-0000-0000-0000-000000000000
+
+### Create an order from the basket of the current user
+POST {{Order.API_HostAddress}}/api/v1/orders
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "address": {
+    "line": "Deneme Sk. 1",
+    "district": "Kadıköy",
+    "city": "İstanbul",
+    "zipCode": "34710"
+  }
+}
+
+### Orders of the current user, the newest first
+GET {{Order.API_HostAddress}}/api/v1/orders?page=1&pageSize=20
+Authorization: Bearer {{userToken}}
+Accept: application/json
+
+### One order with its items and address (404 for the order of another user)
+GET {{Order.API_HostAddress}}/api/v1/orders/{{orderId}}
+Authorization: Bearer {{userToken}}
+Accept: application/json
+
+###

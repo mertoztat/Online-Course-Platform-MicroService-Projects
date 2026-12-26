@@ -11,6 +11,7 @@ using Order.Infrastructure.Baskets;
 using Order.Infrastructure.Options;
 using Order.Infrastructure.Payments;
 using Order.Infrastructure.Persistence;
+using Order.Infrastructure.Persistence.Queries;
 using Order.Infrastructure.Persistence.Repositories;
 using Order.Infrastructure.Services;
 
@@ -52,6 +53,7 @@ public static class InfrastructureExt
 
         // IGenericRepository<PurchaseOrder> and any other IGenericRepository<T> are given by the same class
         services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+        services.AddScoped<IOrderQueries, OrderQueries>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;

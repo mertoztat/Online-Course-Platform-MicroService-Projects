@@ -10,6 +10,8 @@ public static class OrderEndpointExtension
         app.MapVersionedGroup("Orders")
             // every endpoint of the group needs the token of a user
             .RequireAuthorization(AuthPolicies.User)
-            .CreateOrderGroupItemEndpoint();
+            .CreateOrderGroupItemEndpoint()
+            .GetAllOrdersGroupItemEndpoint()
+            .GetOrderByIdGroupItemEndpoint();
     }
 }
