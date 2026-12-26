@@ -5,7 +5,7 @@ public record BasketItem(
     Guid CourseId,
     string CourseName,
     decimal CoursePrice,
-    string ImageUrl,
+    string? ImageUrl,
     decimal? PriceByApplyDiscountRate = null)
 {
     // discountRate is a percentage: 20 => 20% off. The result is rounded to 2 decimals (0.005 rounds up).

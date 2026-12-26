@@ -2,12 +2,14 @@ using Basket.API;
 using Basket.API.Features.Baskets;
 using Basket.API.Options;
 using Basket.API.Repositories;
+using Basket.API.Services;
 using MicroService.Shared.Extension;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOptionsExt();
 builder.Services.AddRedisServiceExt();
+builder.Services.AddServiceClientsExt();
 
 builder.Services.AddVersioningExt();
 builder.Services.AddSwaggerExt();

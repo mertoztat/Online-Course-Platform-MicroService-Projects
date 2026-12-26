@@ -2,4 +2,5 @@ using MicroService.Shared;
 
 namespace Basket.API.Features.Baskets.AddBasketItem;
 
-public record AddBasketCommand(Guid CourseId, string CourseName, decimal CoursePrice, string ImageUrl) : IRequestByServiceResult;
+// only the id: the name, price and image are read from the catalog, the client can't choose them
+public record AddBasketCommand(Guid CourseId) : IRequestByServiceResult;

@@ -4,5 +4,5 @@ public record BasketItemDto(
     Guid CourseId,
     string CourseName,
     decimal CoursePrice,
-    string ImageUrl,
+    string? ImageUrl,
     decimal? PriceByApplyDiscountRate);
