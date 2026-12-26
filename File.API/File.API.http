@@ -1,10 +1,11 @@
 @File.API_HostAddress = http://localhost:5110
-# the "http" launch profile is expected (the "https" profile redirects http calls and the redirect breaks POST/PUT/DELETE from clients)
+# run the token requests in Keycloak.http first ("dev" environment), a token lives 5 minutes
 @fileName = 00000000-0000-0000-0000-000000000000.png
 
 ### Upload an image (jpg, jpeg, png, webp; max 5 MB). The form field has to be named "file".
 ### The answer has the generated "fileName" (used to delete it) and the "url" the image is served from
 POST {{File.API_HostAddress}}/api/v1/files
+Authorization: Bearer {{userToken}}
 Content-Type: multipart/form-data; boundary=WebAppBoundary
 
 --WebAppBoundary
@@ -19,5 +20,6 @@ GET {{File.API_HostAddress}}/files/{{fileName}}
 
 ###
 DELETE {{File.API_HostAddress}}/api/v1/files/{{fileName}}
+Authorization: Bearer {{adminUserToken}}
 
 ###

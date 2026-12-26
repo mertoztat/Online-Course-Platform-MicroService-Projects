@@ -52,3 +52,11 @@ Content-Type: application/x-www-form-urlencoded
 grant_type=password&client_id=web&client_secret={{webSecret}}&username=mert&password=password
 
 > {% client.global.set("userToken", response.body.access_token); %}
+
+### the same flow for the admin user (used by the requests that need the "admin" role)
+POST {{keycloak}}/realms/tenant/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=web&client_secret={{webSecret}}&username=adminuser&password=password
+
+> {% client.global.set("adminUserToken", response.body.access_token); %}

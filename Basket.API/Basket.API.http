@@ -1,38 +1,41 @@
 @Basket.API_HostAddress = http://localhost:5288
-# the "http" launch profile is expected (the "https" profile redirects http calls and the redirect breaks POST/PUT/DELETE from clients)
-@courseId = c0000000-0000-0000-0000-000000000001
+# run the token requests in Keycloak.http first ("dev" environment), a token lives 5 minutes
+# the id of a course that exists in the catalog
+@courseId = 00000000-0000-0000-0000-000000000000
 
 ### Basket of the current user (an empty basket when there is none)
 GET {{Basket.API_HostAddress}}/api/v1/basket
+Authorization: Bearer {{userToken}}
 Accept: application/json
 
 ###
 POST {{Basket.API_HostAddress}}/api/v1/basket/items
+Authorization: Bearer {{userToken}}
 Content-Type: application/json
 
 {
-  "courseId": "{{courseId}}",
-  "courseName": "Docker and Kubernetes",
-  "coursePrice": 599.90,
-  "imageUrl": "https://example.com/images/docker.png"
+  "courseId": "{{courseId}}"
 }
 
 ###
 DELETE {{Basket.API_HostAddress}}/api/v1/basket/items/{{courseId}}
+Authorization: Bearer {{userToken}}
 
 ###
 DELETE {{Basket.API_HostAddress}}/api/v1/basket
+Authorization: Bearer {{userToken}}
 
-### Coupon (discountRate is a percentage: 20 => 20% off, the new coupon replaces the old one)
+### Coupon (the rate is read from the discount service, the new coupon replaces the old one)
 POST {{Basket.API_HostAddress}}/api/v1/basket/coupon
+Authorization: Bearer {{userToken}}
 Content-Type: application/json
 
 {
-  "coupon": "YILBASI20",
-  "discountRate": 20
+  "coupon": "YILBASI20"
 }
 
 ###
 DELETE {{Basket.API_HostAddress}}/api/v1/basket/coupon
+Authorization: Bearer {{userToken}}
 
 ###

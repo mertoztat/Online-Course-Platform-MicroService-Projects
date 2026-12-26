@@ -1,18 +1,21 @@
 @Catalog.API_HostAddress = http://localhost:5029
-# the "http" launch profile is expected (the "https" profile redirects http calls and the redirect breaks POST/PUT/DELETE from clients)
+# run the token requests in Keycloak.http first ("dev" environment), a token lives 5 minutes
 @categoryId = 00000000-0000-0000-0000-000000000000
 @courseId = 00000000-0000-0000-0000-000000000000
 
 ### Categories
 GET {{Catalog.API_HostAddress}}/api/v1/categories
+Authorization: Bearer {{userToken}}
 Accept: application/json
 
 ###
 GET {{Catalog.API_HostAddress}}/api/v1/categories/{{categoryId}}
+Authorization: Bearer {{userToken}}
 Accept: application/json
 
 ###
 POST {{Catalog.API_HostAddress}}/api/v1/categories
+Authorization: Bearer {{adminUserToken}}
 Content-Type: application/json
 
 {
@@ -21,6 +24,7 @@ Content-Type: application/json
 
 ###
 PUT {{Catalog.API_HostAddress}}/api/v1/categories
+Authorization: Bearer {{adminUserToken}}
 Content-Type: application/json
 
 {
@@ -30,21 +34,26 @@ Content-Type: application/json
 
 ###
 DELETE {{Catalog.API_HostAddress}}/api/v1/categories/{{categoryId}}
+Authorization: Bearer {{adminUserToken}}
 
 ### Courses
 GET {{Catalog.API_HostAddress}}/api/v1/courses
+Authorization: Bearer {{userToken}}
 Accept: application/json
 
 ###
 GET {{Catalog.API_HostAddress}}/api/v1/courses/{{courseId}}
+Authorization: Bearer {{userToken}}
 Accept: application/json
 
 ###
 GET {{Catalog.API_HostAddress}}/api/v1/courses/user/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{userToken}}
 Accept: application/json
 
 ###
 POST {{Catalog.API_HostAddress}}/api/v1/courses
+Authorization: Bearer {{userToken}}
 Content-Type: application/json
 
 {
@@ -57,6 +66,7 @@ Content-Type: application/json
 
 ###
 PUT {{Catalog.API_HostAddress}}/api/v1/courses
+Authorization: Bearer {{userToken}}
 Content-Type: application/json
 
 {
@@ -70,5 +80,6 @@ Content-Type: application/json
 
 ###
 DELETE {{Catalog.API_HostAddress}}/api/v1/courses/{{courseId}}
+Authorization: Bearer {{userToken}}
 
 ###

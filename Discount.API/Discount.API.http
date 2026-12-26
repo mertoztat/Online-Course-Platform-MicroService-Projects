@@ -1,8 +1,9 @@
 @Discount.API_HostAddress = http://localhost:5100
-# the "http" launch profile is expected (the "https" profile redirects http calls and the redirect breaks POST/PUT/DELETE from clients)
+# run the token requests in Keycloak.http first ("dev" environment), a token lives 5 minutes
 
 ### Create a discount (rate is a percentage: 20 => 20% off, code is stored in upper case, max 10 characters)
 POST {{Discount.API_HostAddress}}/api/v1/discounts
+Authorization: Bearer {{adminUserToken}}
 Content-Type: application/json
 
 {
@@ -14,6 +15,7 @@ Content-Type: application/json
 
 ### Get a discount by its code (case insensitive; 404 when it doesn't exist, 400 when it is expired)
 GET {{Discount.API_HostAddress}}/api/v1/discounts/YILBASI20
+Authorization: Bearer {{userToken}}
 Accept: application/json
 
 ###
