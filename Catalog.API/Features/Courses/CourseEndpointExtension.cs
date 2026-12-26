@@ -13,6 +13,8 @@ public static class CourseEndpointExtension
     public static void AddCourseGroupEndpointExtension(this WebApplication app)
     {
         app.MapVersionedGroup("Courses")
+            // every endpoint of the group needs a valid token (default scheme: Bearer)
+            .RequireAuthorization()
             .CreateCourseGroupItemEndpoint()
             .GetAllCourseGroupItemEndpoint()
             .GetByIdCourseGroupItemEndpoint()

@@ -12,3 +12,6 @@ obj/
 
 # files uploaded to File.API while running it locally
 File.API/wwwroot/files/
+
+# client secrets used by the .http files
+http-client.private.env.json

@@ -11,6 +11,7 @@ builder.Services.AddVersioningExt();
 builder.Services.AddSwaggerExt();
 // the handlers and validators live in the Application layer, so that assembly is scanned
 builder.Services.AddCommonServiceExtension(typeof(ApplicationAssembly));
+builder.Services.AddAuthenticationExt();
 
 var app = builder.Build();
 
@@ -22,5 +23,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.Run();

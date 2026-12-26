@@ -13,6 +13,8 @@ public static class BasketEndpointExtension
     public static void AddBasketGroupEndpointExtension(this WebApplication app)
     {
         app.MapVersionedGroup("Basket")
+            // every endpoint of the group needs a valid token (default scheme: Bearer)
+            .RequireAuthorization()
             .AddBasketItemGroupItemEndpoint()
             .DeleteBasketItemGroupItemEndpoint()
             .DeleteBasketGroupItemEndpoint()

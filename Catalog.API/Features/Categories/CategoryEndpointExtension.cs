@@ -12,6 +12,8 @@ public static class CategoryEndpointExtension
      public static void AddCategoryGroupEndpointExtension(this WebApplication app)
      {
           app.MapVersionedGroup("Categories")
+               // every endpoint of the group needs a valid token (default scheme: Bearer)
+               .RequireAuthorization()
                .CreateCategoryGroupItemEndpoint()
                .GetAllCategoryGroupItemEndpoint()
                .GetByIdCategoryGroupItemEndpoint()

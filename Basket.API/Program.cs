@@ -13,6 +13,7 @@ builder.Services.AddVersioningExt();
 builder.Services.AddSwaggerExt();
 
 builder.Services.AddCommonServiceExtension(typeof(BasketAssembly));
+builder.Services.AddAuthenticationExt();
 
 var app = builder.Build();
 
@@ -24,5 +25,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.Run();

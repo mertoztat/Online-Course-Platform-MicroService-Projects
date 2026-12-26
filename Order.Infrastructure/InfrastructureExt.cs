@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using MicroService.Shared.Clients;
 using MicroService.Shared.Extension;
 using Microsoft.Extensions.Options;
 using Order.Application.Contracts;
@@ -24,10 +25,16 @@ public static class InfrastructureExt
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        services.AddServiceClientExt<IPaymentApi, PaymentApiOptions>();
+        // basket and payment are protected: the token of the incoming request is sent on to them
+        services.AddHttpContextAccessor();
+        services.AddTransient<ForwardTokenHandler>();
+
+        services.AddServiceClientExt<IPaymentApi, PaymentApiOptions>()
+            .AddHttpMessageHandler<ForwardTokenHandler>();
         services.AddTransient<IPaymentService, PaymentService>();
 
-        services.AddServiceClientExt<IBasketApi, BasketApiOptions>();
+        services.AddServiceClientExt<IBasketApi, BasketApiOptions>()
+            .AddHttpMessageHandler<ForwardTokenHandler>();
         services.AddTransient<IBasketService, BasketService>();
 
         services.AddDbContext<AppDbContext>((provider, options) =>

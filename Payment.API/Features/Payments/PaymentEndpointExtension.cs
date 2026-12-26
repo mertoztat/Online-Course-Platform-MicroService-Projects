@@ -8,6 +8,8 @@ public static class PaymentEndpointExtension
     public static void AddPaymentGroupEndpointExtension(this WebApplication app)
     {
         app.MapVersionedGroup("Payments")
+            // every payment endpoint needs a valid token (default scheme: Bearer)
+            .RequireAuthorization()
             .CreatePaymentGroupItemEndpoint();
     }
 }

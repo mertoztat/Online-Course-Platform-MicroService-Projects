@@ -14,6 +14,7 @@ builder.Services.AddDatabaseServiceExt();
 builder.Services.AddVersioningExt();
 builder.Services.AddSwaggerExt();
 builder.Services.AddCommonServiceExtension(typeof(CatalogAssembly));
+builder.Services.AddAuthenticationExt();
 
 
 
@@ -27,6 +28,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 
 app.Run();

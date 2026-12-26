@@ -9,6 +9,8 @@ public static class DiscountEndpointExtension
     public static void AddDiscountGroupEndpointExtension(this WebApplication app)
     {
         app.MapVersionedGroup("Discounts")
+            // every endpoint of the group needs a valid token (default scheme: Bearer)
+            .RequireAuthorization()
             .CreateDiscountGroupItemEndpoint()
             .GetByCodeDiscountGroupItemEndpoint();
     }

@@ -11,6 +11,7 @@ builder.Services.AddPaymentServiceExt();
 builder.Services.AddVersioningExt();
 builder.Services.AddSwaggerExt();
 builder.Services.AddCommonServiceExtension(typeof(PaymentAssembly));
+builder.Services.AddAuthenticationExt();
 
 var app = builder.Build();
 
@@ -22,5 +23,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.Run();

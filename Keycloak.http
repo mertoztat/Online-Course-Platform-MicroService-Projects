@@ -1,0 +1,54 @@
+### Client credentials flow: a service gets a token for itself, there is no user involved.
+### Secrets are read from http-client.private.env.json (not in git). Pick the "dev" environment in Rider.
+
+### order.api
+POST {{keycloak}}/realms/tenant/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials&client_id=order.api&client_secret={{orderApiSecret}}
+
+### catalog.api
+POST {{keycloak}}/realms/tenant/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials&client_id=catalog.api&client_secret={{catalogApiSecret}}
+
+### web
+POST {{keycloak}}/realms/tenant/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials&client_id=web&client_secret={{webSecret}}
+
+### admin-cli: its service account may only read the users of the tenant realm (view-users)
+POST {{keycloak}}/realms/tenant/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials&client_id=admin-cli&client_secret={{adminCliSecret}}
+
+> {% client.global.set("adminToken", response.body.access_token); %}
+
+### users of the tenant realm (run the admin-cli request above first)
+GET {{keycloak}}/admin/realms/tenant/users
+Authorization: Bearer {{adminToken}}
+
+### create a user (needs manage-users; 201 = created, 409 = the username or email already exists)
+POST {{keycloak}}/admin/realms/tenant/users
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "username": "mert",
+  "enabled": true,
+  "firstName": "Mert",
+  "lastName": "User",
+  "email": "mert@example.com",
+  "credentials": [{ "type": "password", "value": "password", "temporary": false }]
+}
+
+### resource owner password flow: the user's name and password go to the "web" client (direct access grants)
+POST {{keycloak}}/realms/tenant/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=web&client_secret={{webSecret}}&username=mert&password=password
+
+> {% client.global.set("userToken", response.body.access_token); %}

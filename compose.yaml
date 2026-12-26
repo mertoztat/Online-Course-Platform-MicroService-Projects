@@ -29,10 +29,12 @@
       dockerfile: Catalog.API/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
+      - JwtOptions__MetadataAddress=http://keycloak:8080/realms/tenant/.well-known/openid-configuration
       - MongoOptions__ConnectionString=mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongo.db.catalog:27017/?authSource=admin
     ports:
       - "5001:8080"
     depends_on:
+      - keycloak
       - mongo.db.catalog
 
   basket.api:
@@ -43,10 +45,12 @@
       dockerfile: Basket.API/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
+      - JwtOptions__MetadataAddress=http://keycloak:8080/realms/tenant/.well-known/openid-configuration
       - RedisOptions__ConnectionString=redis.db.basket:6379,password=${REDIS_PASSWORD}
     ports:
       - "5002:8080"
     depends_on:
+      - keycloak
       - redis.db.basket
 
   discount.api:
@@ -57,10 +61,12 @@
       dockerfile: Discount.API/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
+      - JwtOptions__MetadataAddress=http://keycloak:8080/realms/tenant/.well-known/openid-configuration
       - MongoOptions__ConnectionString=mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongo.db.discount:27017/?authSource=admin
     ports:
       - "5003:8080"
     depends_on:
+      - keycloak
       - mongo.db.discount
 
   order.api:
@@ -71,12 +77,14 @@
       dockerfile: Order.API/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
+      - JwtOptions__MetadataAddress=http://keycloak:8080/realms/tenant/.well-known/openid-configuration
       - PostgresOptions__ConnectionString=Host=postgres.db.order;Port=5432;Database=order-db;Username=${POSTGRES_USERNAME};Password=${POSTGRES_PASSWORD}
       - PaymentApiOptions__BaseUrl=http://payment.api:8080
       - BasketApiOptions__BaseUrl=http://basket.api:8080
     ports:
       - "5005:8080"
     depends_on:
+      - keycloak
       - postgres.db.order
 
   payment.api:
@@ -87,8 +95,11 @@
       dockerfile: Payment.API/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
+      - JwtOptions__MetadataAddress=http://keycloak:8080/realms/tenant/.well-known/openid-configuration
     ports:
       - "5006:8080"
+    depends_on:
+      - keycloak
 
   file.api:
     image: file.api
@@ -98,10 +109,13 @@
       dockerfile: File.API/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
+      - JwtOptions__MetadataAddress=http://keycloak:8080/realms/tenant/.well-known/openid-configuration
     ports:
       - "5004:8080"
     volumes:
       - file.api.volume:/app/wwwroot/files
+    depends_on:
+      - keycloak
 
   mongo.db.catalog:
     image: mongo:8.0
@@ -198,6 +212,10 @@
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:?KEYCLOAK_ADMIN_USERNAME is required, set it in .env}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?KEYCLOAK_ADMIN_PASSWORD is required, set it in .env}
       KC_HEALTH_ENABLED: "true"
+      # one issuer (iss) in every token, also when a container asks through keycloak:8080
+      KC_HOSTNAME: http://localhost:8180
+      # containers still get the token and key urls with the host they used (keycloak:8080)
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
     ports:
       - "8180:8080"
     depends_on:

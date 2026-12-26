@@ -42,6 +42,18 @@ public static class SwaggerExt
     {
         public void Configure(SwaggerGenOptions options)
         {
+            // the "Authorize" button: the pasted token is sent as "Authorization: Bearer {token}"
+            var bearer = new OpenApiSecurityScheme
+            {
+                Type = SecuritySchemeType.Http,
+                Scheme = "bearer",
+                BearerFormat = "JWT",
+                Description = "Paste only the access token, without the word Bearer.",
+                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
+            };
+            options.AddSecurityDefinition("Bearer", bearer);
+            options.AddSecurityRequirement(new OpenApiSecurityRequirement { [bearer] = [] });
+
             var serviceName = Assembly.GetEntryAssembly()?.GetName().Name ?? "API";
 
             foreach (var description in provider.ApiVersionDescriptions)
