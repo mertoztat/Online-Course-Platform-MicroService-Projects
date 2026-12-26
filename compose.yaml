@@ -209,7 +209,8 @@
   keycloak:
     image: quay.io/keycloak/keycloak:26.4
     container_name: keycloak.container
-    command: ["start-dev"]
+    # --import-realm loads keycloak/import on the first start; a realm that already exists is left as it is
+    command: ["start-dev", "--import-realm"]
     environment:
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://postgres.db.keycloak:5432/keycloak-db
@@ -218,12 +219,19 @@
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:?KEYCLOAK_ADMIN_USERNAME is required, set it in .env}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?KEYCLOAK_ADMIN_PASSWORD is required, set it in .env}
       KC_HEALTH_ENABLED: "true"
+      # the client secrets written as ${...} in the realm file are filled from these
+      WEB_CLIENT_SECRET: ${WEB_CLIENT_SECRET:?WEB_CLIENT_SECRET is required, set it in .env}
+      ORDER_API_CLIENT_SECRET: ${ORDER_API_CLIENT_SECRET:?ORDER_API_CLIENT_SECRET is required, set it in .env}
+      CATALOG_API_CLIENT_SECRET: ${CATALOG_API_CLIENT_SECRET:?CATALOG_API_CLIENT_SECRET is required, set it in .env}
+      ADMIN_CLI_CLIENT_SECRET: ${ADMIN_CLI_CLIENT_SECRET:?ADMIN_CLI_CLIENT_SECRET is required, set it in .env}
       # one issuer (iss) in every token, also when a container asks through keycloak:8080
       KC_HOSTNAME: http://localhost:8180
       # containers still get the token and key urls with the host they used (keycloak:8080)
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
     ports:
       - "8180:8080"
+    volumes:
+      - ./keycloak/import:/opt/keycloak/data/import:ro
     depends_on:
       postgres.db.keycloak:
         condition: service_healthy
