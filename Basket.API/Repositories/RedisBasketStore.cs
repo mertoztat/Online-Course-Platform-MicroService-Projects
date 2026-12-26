@@ -1,14 +1,15 @@
 using System.Text.Json;
 using Basket.API.Constants;
 using Basket.API.Features.Baskets;
+using MicroService.Shared.Identity;
 using Microsoft.Extensions.Caching.Distributed;
 
 namespace Basket.API.Repositories;
 
-public class RedisBasketStore(IDistributedCache distributedCache) : IBasketStore
+public class RedisBasketStore(IDistributedCache distributedCache, ICurrentUser currentUser) : IBasketStore
 {
-    // TODO: take the user id from the identity service once it exists, this is the only place that needs to change
-    private static string CacheKey => string.Format(BasketConst.BasketCacheKey, BasketConst.TestUserId);
+    // every user has their own basket, the user id comes from the token
+    private string CacheKey => string.Format(BasketConst.BasketCacheKey, currentUser.UserId);
 
     public async Task<BasketData?> GetAsync(CancellationToken cancellationToken)
     {

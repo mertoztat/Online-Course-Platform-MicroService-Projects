@@ -5,7 +5,7 @@ namespace Order.Infrastructure.Baskets;
 
 public class BasketService(IBasketApi basketApi) : IBasketService
 {
-    // the basket service doesn't take a user yet, it answers the basket of its test user (buyerId is used with Keycloak)
+    // the basket service reads the user from the forwarded token, so buyerId isn't sent
     public async Task<BasketSnapshot> GetBasketAsync(Guid buyerId, CancellationToken cancellationToken)
     {
         IApiResponse<BasketResponse> response;

@@ -1,4 +1,5 @@
 using MediatR;
+using MicroService.Shared.Identity;
 using MicroService.Shared.Extension;
 using Order.Application.Features.Orders.Create;
 
@@ -8,14 +9,11 @@ public record CreateOrderRequest(AddressDto Address);
 
 public static class CreateOrderEndpoint
 {
-    // the same test user as the basket service, until the buyer comes from the Keycloak token
-    private static readonly Guid TestBuyerId = new("11111111-1111-1111-1111-111111111111");
-
     public static RouteGroupBuilder CreateOrderGroupItemEndpoint(this RouteGroupBuilder builder)
     {
-        builder.MapPost("/", async (CreateOrderRequest request, IMediator mediator) =>
+        builder.MapPost("/", async (CreateOrderRequest request, ICurrentUser currentUser, IMediator mediator) =>
         {
-            var result = await mediator.Send(new CreateOrderCommand(TestBuyerId, request.Address));
+            var result = await mediator.Send(new CreateOrderCommand(currentUser.UserId, request.Address));
             return result.ToResult();
         });
 
