@@ -3,11 +3,12 @@ using Catalog.API.Repositories;
 using MassTransit;
 using MediatR;
 using MicroService.Shared;
+using MicroService.Shared.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Catalog.API.Features.Courses.Create;
 
-public class CreateCourseCommandHandler(AppDbContext context)
+public class CreateCourseCommandHandler(AppDbContext context, ICurrentUser currentUser)
     : IRequestHandler<CreateCourseCommand, ServiceResult<CreateCourseResponse>>
 {
     public async Task<ServiceResult<CreateCourseResponse>> Handle(CreateCourseCommand request,
@@ -42,8 +43,7 @@ public class CreateCourseCommandHandler(AppDbContext context)
             ImageUrl = request.ImageUrl?.Trim(),
             CategoryId = request.CategoryId,
             CreatedDate = DateTime.UtcNow,
-            // TODO: take UserId from the authenticated user once identity is added
-            UserId = Guid.Empty,
+            UserId = currentUser.UserId,
             Feature = new Feature { Duration = 0, Rating = 0, EducatorName = string.Empty }
         };
 

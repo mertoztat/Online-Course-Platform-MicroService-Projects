@@ -2,6 +2,7 @@ using System.Net;
 using Catalog.API.Repositories;
 using MediatR;
 using MicroService.Shared;
+using MicroService.Shared.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Catalog.API.Features.Courses.Update;
@@ -14,7 +15,7 @@ public record UpdateCourseCommand(
     string? ImageUrl,
     Guid CategoryId) : IRequestByServiceResult;
 
-public class UpdateCourseCommandHandler(AppDbContext context)
+public class UpdateCourseCommandHandler(AppDbContext context, ICurrentUser currentUser)
     : IRequestHandler<UpdateCourseCommand, ServiceResult>
 {
     public async Task<ServiceResult> Handle(UpdateCourseCommand request, CancellationToken cancellationToken)
@@ -24,6 +25,12 @@ public class UpdateCourseCommandHandler(AppDbContext context)
         if (course is null)
         {
             return ServiceResult.ErrorAsNotFound();
+        }
+
+        if (course.UserId != currentUser.UserId && !currentUser.IsAdmin)
+        {
+            return ServiceResult.Error("Forbidden", HttpStatusCode.Forbidden,
+                "Only the owner of the course or an admin can change it");
         }
 
         var categoryExists = await context.Categories

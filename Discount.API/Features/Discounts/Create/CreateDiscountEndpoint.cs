@@ -1,4 +1,5 @@
 using MediatR;
+using MicroService.Shared.Identity;
 using MicroService.Shared.Extension;
 
 namespace Discount.API.Features.Discounts.Create;
@@ -11,7 +12,8 @@ public static class CreateDiscountEndpoint
         {
             var result = await mediator.Send(command);
             return result.ToResult();
-        });
+        })
+        .RequireAuthorization(AuthPolicies.Admin);
 
         return builder;
     }

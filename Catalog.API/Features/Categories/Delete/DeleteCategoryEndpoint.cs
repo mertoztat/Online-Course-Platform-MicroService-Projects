@@ -1,4 +1,5 @@
 using MediatR;
+using MicroService.Shared.Identity;
 using MicroService.Shared.Extension;
 
 namespace Catalog.API.Features.Categories.Delete;
@@ -11,7 +12,8 @@ public static class DeleteCategoryEndpoint
         {
             var result = await mediator.Send(new DeleteCategoryCommand(id));
             return result.ToResult();
-        });
+        })
+        .RequireAuthorization(AuthPolicies.Admin);
 
         return builder;
     }

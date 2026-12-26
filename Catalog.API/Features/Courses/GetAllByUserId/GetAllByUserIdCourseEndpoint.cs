@@ -1,4 +1,5 @@
 using MediatR;
+using MicroService.Shared.Identity;
 using MicroService.Shared.Extension;
 
 namespace Catalog.API.Features.Courses.GetAllByUserId;
@@ -11,7 +12,8 @@ public static class GetAllByUserIdCourseEndpoint
         {
             var result = await mediator.Send(new GetAllByUserIdCourseQuery(userId));
             return result.ToResult();
-        });
+        })
+        .RequireAuthorization(AuthPolicies.User);
 
         return builder;
     }

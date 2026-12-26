@@ -1,4 +1,5 @@
 using MediatR;
+using MicroService.Shared.Identity;
 using MicroService.Shared.Extension;
 
 namespace Catalog.API.Features.Courses.Update;
@@ -11,7 +12,8 @@ public static class UpdateCourseEndpoint
         {
             var result = await mediator.Send(command);
             return result.ToResult();
-        });
+        })
+        .RequireAuthorization(AuthPolicies.User);
 
         return builder;
     }
