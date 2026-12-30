@@ -76,6 +76,10 @@ public static class AuthenticationExtension
             options.AddPolicy(AuthPolicies.Admin, policy => policy
                 .RequireAuthenticatedUser()
                 .RequireRole(AuthPolicies.Admin));
+
+            options.AddPolicy(AuthPolicies.OrderService, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireClaim(KeycloakClaims.ClientId, "order.api"));
         });
 
         services.AddHttpContextAccessor();

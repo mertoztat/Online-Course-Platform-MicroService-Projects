@@ -102,6 +102,8 @@
       - BusOptions__Address=rabbitmq
       - BusOptions__UserName=${RABBITMQ_USERNAME}
       - BusOptions__Password=${RABBITMQ_PASSWORD}
+      - ServiceTokenOptions__TokenUrl=http://keycloak:8080/realms/tenant/protocol/openid-connect/token
+      - ServiceTokenOptions__ClientSecret=${ORDER_API_CLIENT_SECRET}
     ports:
       - "5005:8080"
     depends_on:

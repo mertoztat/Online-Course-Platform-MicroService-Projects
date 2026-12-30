@@ -8,4 +8,6 @@ public static class AuthPolicies
 
     // the token has the realm role "admin"
     public const string Admin = "admin";
+
+    public const string OrderService = "order-service";
 }

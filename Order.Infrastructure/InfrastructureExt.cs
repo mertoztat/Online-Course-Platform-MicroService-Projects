@@ -8,6 +8,7 @@ using Order.Application.Contracts.Baskets;
 using Order.Application.Contracts.Payments;
 using Order.Application.Contracts.Persistence;
 using Order.Infrastructure.Baskets;
+using Order.Infrastructure.Identity;
 using Order.Infrastructure.Options;
 using Order.Infrastructure.Payments;
 using Order.Infrastructure.Persistence;
@@ -30,8 +31,17 @@ public static class InfrastructureExt
         services.AddHttpContextAccessor();
         services.AddTransient<ForwardTokenHandler>();
 
+        services.AddOptions<ServiceTokenOptions>()
+            .BindConfiguration(nameof(ServiceTokenOptions))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddHttpClient(nameof(ServiceTokenProvider));
+        services.AddSingleton<ServiceTokenProvider>();
+        services.AddTransient<ServiceTokenHandler>();
+
         services.AddServiceClientExt<IPaymentApi, PaymentApiOptions>()
-            .AddHttpMessageHandler<ForwardTokenHandler>();
+            .AddHttpMessageHandler<ServiceTokenHandler>();
         services.AddTransient<IPaymentService, PaymentService>();
 
         services.AddServiceClientExt<IBasketApi, BasketApiOptions>()
