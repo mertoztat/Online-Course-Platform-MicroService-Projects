@@ -7,4 +7,6 @@ namespace Order.Application.Contracts.Persistence;
 public interface IOrderQueries
 {
     Task<OrderListDto> GetByBuyerAsync(Guid buyerId, int page, int pageSize, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<WaitingOrder>> GetWaitingForPaymentAsync(CancellationToken cancellationToken);
 }

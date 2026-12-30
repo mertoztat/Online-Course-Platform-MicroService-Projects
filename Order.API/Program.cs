@@ -1,3 +1,4 @@
+using Order.API.Jobs;
 using MicroService.Bus.Extension;
 using MicroService.Shared.Extension;
 using Order.API.Endpoints.Orders;
@@ -14,6 +15,7 @@ builder.Services.AddSwaggerExt();
 builder.Services.AddCommonServiceExtension(typeof(ApplicationAssembly));
 builder.Services.AddAuthenticationExt();
 builder.Services.AddMasstransitExt();
+builder.Services.AddHostedService<PendingPaymentJob>();
 
 var app = builder.Build();
 

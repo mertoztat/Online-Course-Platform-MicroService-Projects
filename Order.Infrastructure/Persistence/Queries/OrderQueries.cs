@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Order.Application.Contracts.Persistence;
 using Order.Application.Features.Orders.GetAll;
+using Order.Domain.Enums;
 
 namespace Order.Infrastructure.Persistence.Queries;
 
@@ -24,5 +25,14 @@ public class OrderQueries(AppDbContext context) : IOrderQueries
             .ToListAsync(cancellationToken);
 
         return new OrderListDto(items, page, pageSize, totalCount);
+    }
+
+    public async Task<IReadOnlyList<WaitingOrder>> GetWaitingForPaymentAsync(CancellationToken cancellationToken)
+    {
+        return await context.PurchaseOrders
+            .Where(x => x.Status == OrderStatus.WaitingForPayment)
+            .OrderBy(x => x.Created)
+            .Select(x => new WaitingOrder(x.Id, x.Created))
+            .ToListAsync(cancellationToken);
     }
 }

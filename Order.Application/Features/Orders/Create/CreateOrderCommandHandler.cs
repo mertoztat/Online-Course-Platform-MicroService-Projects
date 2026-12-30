@@ -23,6 +23,7 @@ public class CreateOrderCommandHandler(
     IIdGenerator idGenerator,
     IOrderCodeGenerator codeGenerator,
     IPublishEndpoint publishEndpoint,
+    IPendingPaymentSignal pendingPaymentSignal,
     TimeProvider timeProvider,
     ILogger<CreateOrderCommandHandler> logger)
     : IRequestHandler<CreateOrderCommand, ServiceResult<CreateOrderResponse>>
@@ -72,6 +73,7 @@ public class CreateOrderCommandHandler(
 
         await orders.AddAsync(order, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        pendingPaymentSignal.Notify();
 
         Guid paymentId;
 
@@ -92,7 +94,7 @@ public class CreateOrderCommandHandler(
         order.MarkAsPaid(paymentId);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        await publishEndpoint.Publish(new OrderCreatedEvent(order.Id, order.BuyerId, basket.CouponCode),
+        await publishEndpoint.Publish(new OrderCreatedEvent(order.Id, order.BuyerId, order.CouponCode),
             cancellationToken);
 
         var response = new CreateOrderResponse(order.Id, order.Code, order.TotalPrice,
@@ -151,7 +153,7 @@ public class CreateOrderCommandHandler(
 
         if (basket.DiscountRate is { } discountRate)
         {
-            order.ApplyDiscount(new Percentage(discountRate));
+            order.ApplyDiscount(new Percentage(discountRate), basket.CouponCode);
         }
 
         return order;

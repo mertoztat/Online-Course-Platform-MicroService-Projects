@@ -4,6 +4,7 @@ using Order.Application.Contracts;
 using Order.Application.Contracts.Baskets;
 using Order.Application.Contracts.Payments;
 using Order.Application.Contracts.Persistence;
+using Order.Application.Features.Orders.GetAll;
 using Order.Domain.Entities;
 using Order.Domain.Enums;
 using Order.Domain.ValueObjects;
@@ -35,6 +36,15 @@ internal sealed class FakePaymentService : IPaymentService
     public bool Fails { get; set; }
 
     public List<PaymentRequest> Requests { get; } = [];
+
+    public Dictionary<Guid, PaymentInfo> Payments { get; } = [];
+
+    public Task<PaymentInfo?> FindByOrderAsync(Guid orderId, CancellationToken cancellationToken)
+    {
+        return Fails
+            ? throw new PaymentRequestFailedException("The payment service could not be reached")
+            : Task.FromResult(Payments.GetValueOrDefault(orderId));
+    }
 
     public Task<Guid> PayAsync(PaymentRequest request, CancellationToken cancellationToken)
     {
@@ -102,6 +112,29 @@ internal sealed class FakeUnitOfWork(FakeOrderRepository orders) : IUnitOfWork
     public Task CommitTransactionAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
 
     public Task RollbackTransactionAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+}
+
+internal sealed class FakePendingPaymentSignal : IPendingPaymentSignal
+{
+    public int Notifications { get; private set; }
+
+    public void Notify() => Notifications++;
+
+    public Task WaitAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+}
+
+internal sealed class FakeOrderQueries(FakeOrderRepository orders) : IOrderQueries
+{
+    public Task<OrderListDto> GetByBuyerAsync(Guid buyerId, int page, int pageSize,
+        CancellationToken cancellationToken) => throw new NotSupportedException();
+
+    public Task<IReadOnlyList<WaitingOrder>> GetWaitingForPaymentAsync(CancellationToken cancellationToken)
+    {
+        return Task.FromResult<IReadOnlyList<WaitingOrder>>(orders.Added
+            .Where(x => x.Status == OrderStatus.WaitingForPayment)
+            .Select(x => new WaitingOrder(x.Id, x.Created))
+            .ToList());
+    }
 }
 
 internal sealed class FakePublishEndpoint : IPublishEndpoint

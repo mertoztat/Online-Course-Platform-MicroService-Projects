@@ -22,6 +22,7 @@ public class CreateOrderCommandHandlerTests
     private readonly FakeOrderRepository _orders = new();
     private readonly FakeUnitOfWork _unitOfWork;
     private readonly FakePublishEndpoint _bus = new();
+    private readonly FakePendingPaymentSignal _signal = new();
     private QueueCodeGenerator _codes = new("1234567890");
 
     public CreateOrderCommandHandlerTests()
@@ -41,7 +42,7 @@ public class CreateOrderCommandHandlerTests
     private Task<MicroService.Shared.ServiceResult<CreateOrderResponse>> Handle()
     {
         var handler = new CreateOrderCommandHandler(_basket, _payment, _orders, _unitOfWork,
-            new FixedIdGenerator(OrderId), _codes, _bus, new FixedTimeProvider(Now),
+            new FixedIdGenerator(OrderId), _codes, _bus, _signal, new FixedTimeProvider(Now),
             NullLogger<CreateOrderCommandHandler>.Instance);
 
         return handler.Handle(Command(), CancellationToken.None);
@@ -120,6 +121,17 @@ public class CreateOrderCommandHandlerTests
         await Handle();
 
         Assert.Empty(_bus.Published);
+    }
+
+    [Fact]
+    public async Task Wakes_the_payment_job_even_when_the_payment_fails()
+    {
+        _basket.Basket = TwoCourses();
+        _payment.Fails = true;
+
+        await Handle();
+
+        Assert.Equal(1, _signal.Notifications);
     }
 
     [Fact]

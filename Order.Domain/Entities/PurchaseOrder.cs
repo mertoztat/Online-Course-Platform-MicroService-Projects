@@ -12,6 +12,8 @@ public sealed class PurchaseOrder : BaseEntity
 {
     public const int CodeMaxLength = 20;
 
+    public const int CouponCodeMaxLength = 10;
+
     private readonly List<OrderItem> _items = [];
 
     // for EF Core, it creates the object this way when it reads an order from the database
@@ -28,6 +30,8 @@ public sealed class PurchaseOrder : BaseEntity
     public Address Address { get; private set; } = default!;
 
     public Percentage? DiscountRate { get; private set; }
+
+    public string? CouponCode { get; private set; }
 
     public Guid? PaymentId { get; private set; }
 
@@ -111,7 +115,7 @@ public sealed class PurchaseOrder : BaseEntity
     }
 
     // a new discount replaces the old one
-    public void ApplyDiscount(Percentage discountRate)
+    public void ApplyDiscount(Percentage discountRate, string? couponCode = null)
     {
         EnsureWaitingForPayment();
 
@@ -128,6 +132,7 @@ public sealed class PurchaseOrder : BaseEntity
         }
 
         DiscountRate = discountRate;
+        CouponCode = couponCode?.Trim();
 
         RecalculateTotals();
     }

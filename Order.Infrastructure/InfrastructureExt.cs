@@ -43,6 +43,7 @@ public static class InfrastructureExt
         services.AddServiceClientExt<IPaymentApi, PaymentApiOptions>()
             .AddHttpMessageHandler<ServiceTokenHandler>();
         services.AddTransient<IPaymentService, PaymentService>();
+        services.AddSingleton<IPendingPaymentSignal, PendingPaymentSignal>();
 
         services.AddServiceClientExt<IBasketApi, BasketApiOptions>()
             .AddHttpMessageHandler<ForwardTokenHandler>();

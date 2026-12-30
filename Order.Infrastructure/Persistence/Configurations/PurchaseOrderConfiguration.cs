@@ -22,6 +22,7 @@ public class PurchaseOrderConfiguration : IEntityTypeConfiguration<PurchaseOrder
             .HasConversion(new ValueConverter<Percentage, decimal>(rate => rate.Value, value => new Percentage(value)))
             .HasPrecision(5, 2);
         builder.Property(x => x.PaymentId);
+        builder.Property(x => x.CouponCode).HasMaxLength(PurchaseOrder.CouponCodeMaxLength);
         builder.Property(x => x.Created).IsRequired();
         builder.Property<uint>("xmin").IsRowVersion();
         builder.Property(x => x.TotalPrice).IsRequired().HasPrecision(18, 2);
