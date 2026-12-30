@@ -77,11 +77,15 @@
       - ASPNETCORE_ENVIRONMENT=Development
       - JwtOptions__MetadataAddress=http://keycloak:8080/realms/tenant/.well-known/openid-configuration
       - MongoOptions__ConnectionString=mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongo.db.discount:27017/?authSource=admin
+      - BusOptions__Address=rabbitmq
+      - BusOptions__UserName=${RABBITMQ_USERNAME}
+      - BusOptions__Password=${RABBITMQ_PASSWORD}
     ports:
       - "5003:8080"
     depends_on:
       - keycloak
       - mongo.db.discount
+      - rabbitmq
 
   order.api:
     image: order.api

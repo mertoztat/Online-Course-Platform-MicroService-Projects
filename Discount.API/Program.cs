@@ -1,7 +1,9 @@
 using Discount.API;
+using Discount.API.Consumers;
 using Discount.API.Features.Discounts;
 using Discount.API.Options;
 using Discount.API.Repositories;
+using MicroService.Bus.Extension;
 using MicroService.Shared.Extension;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,6 +15,7 @@ builder.Services.AddVersioningExt();
 builder.Services.AddSwaggerExt();
 builder.Services.AddCommonServiceExtension(typeof(DiscountAssembly));
 builder.Services.AddAuthenticationExt();
+builder.Services.AddMasstransitExt(bus => bus.AddConsumer<DiscountOrderCreatedEventConsumer>());
 
 var app = builder.Build();
 
