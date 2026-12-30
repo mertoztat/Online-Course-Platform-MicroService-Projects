@@ -32,7 +32,9 @@ public class BasketService(IBasketApi basketApi) : IBasketService
                 .Select(x => new BasketLine(x.CourseId, x.CourseName, x.CoursePrice))
                 .ToList();
 
-            return new BasketSnapshot(lines, basket.IsApplyDiscount ? basket.DiscountRate : null);
+            return basket.IsApplyDiscount
+                ? new BasketSnapshot(lines, basket.DiscountRate, basket.Coupon)
+                : new BasketSnapshot(lines, null);
         }
     }
 }

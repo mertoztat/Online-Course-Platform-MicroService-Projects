@@ -1,4 +1,5 @@
 using System.Net;
+using MicroService.Bus.Events;
 using Microsoft.Extensions.Logging.Abstractions;
 using Order.Application.Contracts.Baskets;
 using Order.Application.Contracts.Payments;
@@ -20,6 +21,7 @@ public class CreateOrderCommandHandlerTests
     private readonly FakePaymentService _payment = new();
     private readonly FakeOrderRepository _orders = new();
     private readonly FakeUnitOfWork _unitOfWork;
+    private readonly FakePublishEndpoint _bus = new();
     private QueueCodeGenerator _codes = new("1234567890");
 
     public CreateOrderCommandHandlerTests()
@@ -30,16 +32,16 @@ public class CreateOrderCommandHandlerTests
     private static CreateOrderCommand Command() =>
         new(BuyerId, new AddressDto("  Atatürk Cd. 5  ", "Kadıköy", "İstanbul", "34710"));
 
-    private static BasketSnapshot TwoCourses(decimal? discountRate = null) =>
+    private static BasketSnapshot TwoCourses(decimal? discountRate = null, string? couponCode = null) =>
         new([
             new BasketLine(CSharpCourseId, "C# Course", 100m),
             new BasketLine(DockerCourseId, "Docker Course", 50m)
-        ], discountRate);
+        ], discountRate, couponCode);
 
     private Task<MicroService.Shared.ServiceResult<CreateOrderResponse>> Handle()
     {
         var handler = new CreateOrderCommandHandler(_basket, _payment, _orders, _unitOfWork,
-            new FixedIdGenerator(OrderId), _codes, new FixedTimeProvider(Now),
+            new FixedIdGenerator(OrderId), _codes, _bus, new FixedTimeProvider(Now),
             NullLogger<CreateOrderCommandHandler>.Instance);
 
         return handler.Handle(Command(), CancellationToken.None);
@@ -50,6 +52,7 @@ public class CreateOrderCommandHandlerTests
         Assert.Empty(_orders.Added);
         Assert.Empty(_unitOfWork.Saves);
         Assert.Empty(_payment.Requests);
+        Assert.Empty(_bus.Published);
     }
 
     [Fact]
@@ -86,6 +89,37 @@ public class CreateOrderCommandHandlerTests
 
         Assert.Equal(new CreateOrderResponse(OrderId, "1234567890", 150m, 120m), result.Data);
         Assert.Equal($"/api/v1/orders/{OrderId}", result.UrlAsCreated);
+    }
+
+    [Fact]
+    public async Task Publishes_the_created_order_after_the_payment()
+    {
+        _basket.Basket = TwoCourses();
+
+        await Handle();
+
+        Assert.Equal(new OrderCreatedEvent(OrderId, BuyerId, null), Assert.Single(_bus.Published));
+    }
+
+    [Fact]
+    public async Task Publishes_the_coupon_that_the_order_used()
+    {
+        _basket.Basket = TwoCourses(discountRate: 20m, couponCode: "SUMMER20");
+
+        await Handle();
+
+        Assert.Equal(new OrderCreatedEvent(OrderId, BuyerId, "SUMMER20"), Assert.Single(_bus.Published));
+    }
+
+    [Fact]
+    public async Task Publishes_nothing_when_the_payment_fails()
+    {
+        _basket.Basket = TwoCourses();
+        _payment.Fails = true;
+
+        await Handle();
+
+        Assert.Empty(_bus.Published);
     }
 
     [Fact]

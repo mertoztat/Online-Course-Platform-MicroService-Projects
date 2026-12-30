@@ -10,6 +10,6 @@ public interface IBasketApi
 
 public record BasketResponse(BasketBody? Data);
 
-public record BasketBody(List<BasketItemBody> Items, decimal? DiscountRate, bool IsApplyDiscount);
+public record BasketBody(List<BasketItemBody> Items, decimal? DiscountRate, bool IsApplyDiscount, string? Coupon);
 
 public record BasketItemBody(Guid CourseId, string CourseName, decimal CoursePrice);

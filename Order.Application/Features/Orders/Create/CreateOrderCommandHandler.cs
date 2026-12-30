@@ -1,5 +1,7 @@
 using System.Net;
+using MassTransit;
 using MediatR;
+using MicroService.Bus.Events;
 using MicroService.Shared;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -20,6 +22,7 @@ public class CreateOrderCommandHandler(
     IUnitOfWork unitOfWork,
     IIdGenerator idGenerator,
     IOrderCodeGenerator codeGenerator,
+    IPublishEndpoint publishEndpoint,
     TimeProvider timeProvider,
     ILogger<CreateOrderCommandHandler> logger)
     : IRequestHandler<CreateOrderCommand, ServiceResult<CreateOrderResponse>>
@@ -88,6 +91,9 @@ public class CreateOrderCommandHandler(
 
         order.MarkAsPaid(paymentId);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        await publishEndpoint.Publish(new OrderCreatedEvent(order.Id, order.BuyerId, basket.CouponCode),
+            cancellationToken);
 
         var response = new CreateOrderResponse(order.Id, order.Code, order.TotalPrice,
             order.TotalPriceWithAppliedDiscount);

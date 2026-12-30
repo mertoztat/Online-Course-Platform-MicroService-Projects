@@ -2,7 +2,7 @@ namespace Order.Application.Contracts.Baskets;
 
 // the basket as the order service needs it: what is bought and the discount rate. The basket service calls a product
 // a course, the order service doesn't care: the translation is done where the basket is read
-public record BasketSnapshot(IReadOnlyList<BasketLine> Lines, decimal? DiscountRate)
+public record BasketSnapshot(IReadOnlyList<BasketLine> Lines, decimal? DiscountRate, string? CouponCode = null)
 {
     public static BasketSnapshot Empty { get; } = new([], null);
 }
