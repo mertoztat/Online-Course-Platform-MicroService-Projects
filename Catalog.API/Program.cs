@@ -1,6 +1,7 @@
 using MicroService.Bus.Extension;
 using System.Reflection;
 using Catalog.API;
+using Catalog.API.Consumers;
 using Catalog.API.Features.Categories;
 using Catalog.API.Features.Courses;
 using Catalog.API.Options;
@@ -16,7 +17,7 @@ builder.Services.AddVersioningExt();
 builder.Services.AddSwaggerExt();
 builder.Services.AddCommonServiceExtension(typeof(CatalogAssembly));
 builder.Services.AddAuthenticationExt();
-builder.Services.AddMasstransitExt();
+builder.Services.AddMasstransitExt(bus => bus.AddConsumer<CoursePictureUploadedEventConsumer>());
 
 
 
