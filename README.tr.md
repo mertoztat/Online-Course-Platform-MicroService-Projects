@@ -2,7 +2,7 @@
 
 [English](README.md) | **Türkçe**
 
-[![CI](https://github.com/mertoztat/.Net-Microservice-project/actions/workflows/ci.yml/badge.svg)](https://github.com/mertoztat/.Net-Microservice-project/actions/workflows/ci.yml)
+[![CI](https://github.com/mertoztat/Online-Course-Platform-MicroService-Projects/actions/workflows/ci.yml/badge.svg)](https://github.com/mertoztat/Online-Course-Platform-MicroService-Projects/actions/workflows/ci.yml)
 ![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?logo=dotnet&logoColor=white)
 ![Keycloak](https://img.shields.io/badge/Keycloak-OAuth%202.0%20%2F%20OIDC-4D4D4D?logo=keycloak&logoColor=white)
 ![YARP](https://img.shields.io/badge/API%20Gateway-YARP-0078D4)
@@ -131,7 +131,7 @@ sahte Payment servisi yeniden başlayınca ödemelerini unutur.
 Docker ve .NET 8 SDK gerekir.
 
 ```bash
-git clone https://github.com/mertoztat/.Net-Microservice-project.git microservice-project
+git clone https://github.com/mertoztat/Online-Course-Platform-MicroService-Projects.git microservice-project
 cd microservice-project
 
 # 1. rastgele şifre ve client secret'larıyla .env oluştur
