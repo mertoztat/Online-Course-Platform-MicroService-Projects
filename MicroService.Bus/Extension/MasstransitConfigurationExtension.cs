@@ -7,7 +7,8 @@ namespace MicroService.Bus.Extension;
 
 public static class MasstransitConfigurationExtension
 {
-    public static IServiceCollection AddMasstransitExt(this IServiceCollection services)
+    public static IServiceCollection AddMasstransitExt(this IServiceCollection services,
+        Action<IBusRegistrationConfigurator>? registerConsumers = null)
     {
         services.AddOptions<BusOptions>()
             .BindConfiguration(nameof(BusOptions))
@@ -16,6 +17,8 @@ public static class MasstransitConfigurationExtension
 
         services.AddMassTransit(configurator =>
         {
+            registerConsumers?.Invoke(configurator);
+
             configurator.UsingRabbitMq((context, rabbitMq) =>
             {
                 var options = context.GetRequiredService<IOptions<BusOptions>>().Value;
@@ -25,6 +28,8 @@ public static class MasstransitConfigurationExtension
                     host.Username(options.UserName);
                     host.Password(options.Password);
                 });
+
+                rabbitMq.ConfigureEndpoints(context);
             });
         });
 

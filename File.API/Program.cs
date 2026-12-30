@@ -1,5 +1,6 @@
 using MicroService.Bus.Extension;
 using File.API;
+using File.API.Consumers;
 using File.API.Features.Files;
 using File.API.Repositories;
 using MicroService.Shared.Extension;
@@ -12,7 +13,7 @@ builder.Services.AddVersioningExt();
 builder.Services.AddSwaggerExt();
 builder.Services.AddCommonServiceExtension(typeof(FileAssembly));
 builder.Services.AddAuthenticationExt();
-builder.Services.AddMasstransitExt();
+builder.Services.AddMasstransitExt(bus => bus.AddConsumer<UploadCoursePictureCommandConsumer>());
 
 var app = builder.Build();
 
