@@ -17,7 +17,7 @@ Gateway, Payment dışındaki bütün adresleri açar.
 | Kurs güncelle / sil | `PUT api/v1/courses`, `DELETE api/v1/courses/{id}` | sahibi ya da `admin` |
 
 Yeni kursun alanları `name`, `description`, `price`, `categoryId` ve isteğe bağlı `picture` (jpg, jpeg, png, webp; en
-fazla 5 MB). Görseli File servisi cevaptan sonra kaydeder, bu yüzden `imageUrl` kısa süre sonra dolar.
+fazla 5 MB). Görseli File servisi cevaptan sonra kaydeder, bu yüzden `imageUrl` kısa süre sonra dolar. `imageUrl` gönderilmeyen güncelleme görseli korur.
 
 ## Basket
 

@@ -17,7 +17,7 @@ exposes every route except Payment.
 | Update / delete a course | `PUT api/v1/courses`, `DELETE api/v1/courses/{id}` | owner or `admin` |
 
 The fields of a new course are `name`, `description`, `price`, `categoryId` and an optional `picture` (jpg, jpeg, png,
-webp; up to 5 MB). The picture is saved by the File service after the answer, so `imageUrl` appears a moment later.
+webp; up to 5 MB). The picture is saved by the File service after the answer, so `imageUrl` appears a moment later. An update without `imageUrl` keeps the picture.
 
 ## Basket
 

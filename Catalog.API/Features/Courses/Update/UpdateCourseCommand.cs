@@ -57,7 +57,11 @@ public class UpdateCourseCommandHandler(AppDbContext context, ICurrentUser curre
         course.Name = name;
         course.Description = request.Description.Trim();
         course.Price = request.Price;
-        course.ImageUrl =request.ImageUrl?.Trim();
+        if (!string.IsNullOrWhiteSpace(request.ImageUrl))
+        {
+            course.ImageUrl = request.ImageUrl.Trim();
+        }
+
         course.CategoryId = request.CategoryId;
 
         await context.SaveChangesAsync(cancellationToken);
