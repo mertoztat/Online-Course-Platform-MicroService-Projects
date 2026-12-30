@@ -22,7 +22,7 @@ public class CreateDiscountCommandValidator : AbstractValidator<CreateDiscountCo
             .PrecisionScale(5, 2, false).WithMessage("{PropertyName} can have at most 2 decimal places");
 
         RuleFor(x => x.UserId)
-            .NotEmpty().WithMessage("{PropertyName} is required");
+            .NotEqual(Guid.Empty).WithMessage("{PropertyName} can't be an empty id");
 
         RuleFor(x => x.Expired)
             .Must(BeInTheFuture).WithMessage("{PropertyName} must be a future date");

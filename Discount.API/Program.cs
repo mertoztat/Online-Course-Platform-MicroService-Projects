@@ -15,7 +15,8 @@ builder.Services.AddVersioningExt();
 builder.Services.AddSwaggerExt();
 builder.Services.AddCommonServiceExtension(typeof(DiscountAssembly));
 builder.Services.AddAuthenticationExt();
-builder.Services.AddMasstransitExt(bus => bus.AddConsumer<DiscountOrderCreatedEventConsumer>());
+builder.Services.AddMasstransitExt(bus =>
+    bus.AddConsumer<DiscountOrderCreatedEventConsumer>((_, consumer) => consumer.ConcurrentMessageLimit = 1));
 
 var app = builder.Build();
 

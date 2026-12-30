@@ -4,13 +4,14 @@ using Discount.API.Features.Discounts.Dtos;
 using Discount.API.Repositories;
 using MediatR;
 using MicroService.Shared;
+using MicroService.Shared.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Discount.API.Features.Discounts.GetByCode;
 
 public record GetByCodeDiscountQuery(string Code) : IRequestByServiceResult<DiscountDto>;
 
-public class GetByCodeDiscountQueryHandler(AppDbContext context, IMapper mapper)
+public class GetByCodeDiscountQueryHandler(AppDbContext context, IMapper mapper, ICurrentUser currentUser)
     : IRequestHandler<GetByCodeDiscountQuery, ServiceResult<DiscountDto>>
 {
     public async Task<ServiceResult<DiscountDto>> Handle(GetByCodeDiscountQuery request,
@@ -23,7 +24,7 @@ public class GetByCodeDiscountQueryHandler(AppDbContext context, IMapper mapper)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Code == code, cancellationToken);
 
-        if (discountCode is null)
+        if (discountCode is null || discountCode.BelongsToAnother(currentUser.UserId))
         {
             return ServiceResult<DiscountDto>.Error("Discount code not found", HttpStatusCode.NotFound,
                 $"The discount code {code} was not found");
@@ -34,6 +35,12 @@ public class GetByCodeDiscountQueryHandler(AppDbContext context, IMapper mapper)
         {
             return ServiceResult<DiscountDto>.Error("Discount code expired", HttpStatusCode.BadRequest,
                 $"The discount code {code} expired at {discountCode.Expired:u}");
+        }
+
+        if (discountCode.IsUsedBy(currentUser.UserId))
+        {
+            return ServiceResult<DiscountDto>.Error("Discount code already used", HttpStatusCode.BadRequest,
+                $"The discount code {code} can be used only once");
         }
 
         var discountDto = mapper.Map<DiscountDto>(discountCode);

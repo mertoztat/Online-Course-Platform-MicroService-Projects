@@ -14,6 +14,7 @@ public class DiscountCodeEntityConfiguration : IEntityTypeConfiguration<Discount
         builder.HasKey(discountCode => discountCode.Id);
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.UserId).HasElementName("userId");
+        builder.Property(x => x.UsedBy).HasElementName("usedBy");
         builder.Property(x => x.Rate).HasElementName("rate");
         builder.Property(x => x.Code).HasElementName("code").HasMaxLength(10);
         builder.Property(x => x.Created).HasElementName("created");

@@ -20,6 +20,8 @@ public class DiscountOrderCreatedEventConsumer(
     {
         var message = context.Message;
 
+        await MarkCouponAsUsedAsync(message, context.CancellationToken);
+
         if (await dbContext.DiscountCodes.AnyAsync(x => x.Id == message.OrderId, context.CancellationToken))
         {
             logger.LogInformation("The order {OrderId} already has a discount code", message.OrderId);
@@ -43,5 +45,27 @@ public class DiscountOrderCreatedEventConsumer(
 
         logger.LogInformation("A discount code was created for the user {UserId} after the order {OrderId}",
             message.UserId, message.OrderId);
+    }
+
+    private async Task MarkCouponAsUsedAsync(OrderCreatedEvent message, CancellationToken cancellationToken)
+    {
+        if (message.CouponCode is null)
+        {
+            return;
+        }
+
+        var code = message.CouponCode.Trim().ToUpperInvariant();
+        var coupon = await dbContext.DiscountCodes.FirstOrDefaultAsync(x => x.Code == code, cancellationToken);
+
+        if (coupon is null || coupon.IsUsedBy(message.UserId))
+        {
+            return;
+        }
+
+        coupon.MarkAsUsedBy(message.UserId);
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        logger.LogInformation("The coupon of the order {OrderId} was marked as used by the user {UserId}",
+            message.OrderId, message.UserId);
     }
 }
