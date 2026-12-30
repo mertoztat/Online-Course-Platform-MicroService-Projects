@@ -2,6 +2,7 @@
 
 **English** | [Türkçe](README.tr.md)
 
+[![CI](https://github.com/mertoztat/.Net-Microservice-project/actions/workflows/ci.yml/badge.svg)](https://github.com/mertoztat/.Net-Microservice-project/actions/workflows/ci.yml)
 ![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?logo=dotnet&logoColor=white)
 ![Keycloak](https://img.shields.io/badge/Keycloak-OAuth%202.0%20%2F%20OIDC-4D4D4D?logo=keycloak&logoColor=white)
 ![YARP](https://img.shields.io/badge/API%20Gateway-YARP-0078D4)
@@ -146,6 +147,8 @@ PostgresOptions__ConnectionString="Host=localhost;Port=27036;Database=order-db;U
   dotnet ef database update --project Order.Infrastructure --startup-project Order.API
 ```
 
+Until step 3 is done, Order logs an error that the `orders` table does not exist; it recovers by itself.
+
 ### Try it
 
 Keycloak needs a few seconds on its first start. Then get a token and call the gateway (`jq` required):
@@ -223,7 +226,8 @@ dotnet test
 - [ ] Publish timeout and outbox
 - [ ] Coupon management, rate limiting
 - [ ] Gateway image URLs also for direct uploads
-- [ ] Web application, CI pipeline, tests for the other services, observability
+- [x] CI: build, tests and Docker images on every push
+- [ ] Web application, tests for the other services, observability
 
 ## Documentation
 

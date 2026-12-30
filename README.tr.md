@@ -2,6 +2,7 @@
 
 [English](README.md) | **Türkçe**
 
+[![CI](https://github.com/mertoztat/.Net-Microservice-project/actions/workflows/ci.yml/badge.svg)](https://github.com/mertoztat/.Net-Microservice-project/actions/workflows/ci.yml)
 ![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?logo=dotnet&logoColor=white)
 ![Keycloak](https://img.shields.io/badge/Keycloak-OAuth%202.0%20%2F%20OIDC-4D4D4D?logo=keycloak&logoColor=white)
 ![YARP](https://img.shields.io/badge/API%20Gateway-YARP-0078D4)
@@ -146,6 +147,8 @@ PostgresOptions__ConnectionString="Host=localhost;Port=27036;Database=order-db;U
   dotnet ef database update --project Order.Infrastructure --startup-project Order.API
 ```
 
+3. adım yapılana kadar Order, `orders` tablosu olmadığı için hata log'u yazar; sonrasında kendiliğinden toparlanır.
+
 ### Deneme
 
 Keycloak ilk açılışta birkaç saniye ister. Sonra token alıp gateway'e istek at (`jq` gerekir):
@@ -223,7 +226,8 @@ dotnet test
 - [ ] Yayınlamada zaman aşımı ve outbox
 - [ ] Kupon yönetimi, hız sınırı
 - [ ] Doğrudan yüklemede de gateway üzerinden görsel adresi
-- [ ] Web uygulaması, CI hattı, diğer servislerin testleri, gözlemlenebilirlik
+- [x] CI: her push'ta derleme, testler ve Docker imajları
+- [ ] Web uygulaması, diğer servislerin testleri, gözlemlenebilirlik
 
 ## Dokümantasyon
 

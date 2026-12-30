@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet build MicroService_Project.sln --configuration Release
+      - run: dotnet test MicroService_Project.sln --configuration Release --no-build
+
+  docker-images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Create .env with random values
+        run: |
+          awk -F= '/^[A-Z_]+=$/ { cmd = "openssl rand -hex 16"; cmd | getline value; close(cmd); print $1 "=" value; next } { print }' .env.example > .env
+      - run: docker compose build
