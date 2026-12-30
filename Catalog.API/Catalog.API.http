@@ -54,15 +54,54 @@ Accept: application/json
 ###
 POST {{Catalog.API_HostAddress}}/api/v1/courses
 Authorization: Bearer {{userToken}}
-Content-Type: application/json
+Content-Type: multipart/form-data; boundary=course
 
-{
-  "name": "C# from scratch",
-  "description": "Learn C# step by step",
-  "price": 199.90,
-  "imageUrl": "https://example.com/images/csharp.png",
-  "categoryId": "{{categoryId}}"
-}
+--course
+Content-Disposition: form-data; name="Name"
+
+C# from scratch
+--course
+Content-Disposition: form-data; name="Description"
+
+Learn C# step by step
+--course
+Content-Disposition: form-data; name="Price"
+
+199.90
+--course
+Content-Disposition: form-data; name="CategoryId"
+
+{{categoryId}}
+--course--
+
+### with a picture: put a picture.png next to this file
+
+POST {{Catalog.API_HostAddress}}/api/v1/courses
+Authorization: Bearer {{userToken}}
+Content-Type: multipart/form-data; boundary=course
+
+--course
+Content-Disposition: form-data; name="Name"
+
+C# from scratch
+--course
+Content-Disposition: form-data; name="Description"
+
+Learn C# step by step
+--course
+Content-Disposition: form-data; name="Price"
+
+199.90
+--course
+Content-Disposition: form-data; name="CategoryId"
+
+{{categoryId}}
+--course
+Content-Disposition: form-data; name="Picture"; filename="picture.png"
+Content-Type: image/png
+
+< ./picture.png
+--course--
 
 ###
 PUT {{Catalog.API_HostAddress}}/api/v1/courses

@@ -2,13 +2,15 @@ using System.Net;
 using Catalog.API.Repositories;
 using MassTransit;
 using MediatR;
+using MicroService.Bus.Commands;
 using MicroService.Shared;
 using MicroService.Shared.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Catalog.API.Features.Courses.Create;
 
-public class CreateCourseCommandHandler(AppDbContext context, ICurrentUser currentUser)
+public class CreateCourseCommandHandler(AppDbContext context, ICurrentUser currentUser,
+    IPublishEndpoint publishEndpoint)
     : IRequestHandler<CreateCourseCommand, ServiceResult<CreateCourseResponse>>
 {
     public async Task<ServiceResult<CreateCourseResponse>> Handle(CreateCourseCommand request,
@@ -40,7 +42,6 @@ public class CreateCourseCommandHandler(AppDbContext context, ICurrentUser curre
             Name = name,
             Description = request.Description.Trim(),
             Price = request.Price,
-            ImageUrl = request.ImageUrl?.Trim(),
             CategoryId = request.CategoryId,
             CreatedDate = DateTime.UtcNow,
             UserId = currentUser.UserId,
@@ -49,6 +50,17 @@ public class CreateCourseCommandHandler(AppDbContext context, ICurrentUser curre
 
         await context.Courses.AddAsync(course, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
+
+        if (request.Picture is not null)
+        {
+            using var memoryStream = new MemoryStream();
+            await request.Picture.CopyToAsync(memoryStream, cancellationToken);
+
+            var uploadCommand = new UploadCoursePictureCommand(course.Id, memoryStream.ToArray(),
+                request.Picture.FileName);
+
+            await publishEndpoint.Publish(uploadCommand, cancellationToken);
+        }
 
         return ServiceResult<CreateCourseResponse>.SuccessAsCreated(new CreateCourseResponse(course.Id),
             $"/api/courses/{course.Id}");
