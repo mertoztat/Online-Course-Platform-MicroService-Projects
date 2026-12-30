@@ -1,3 +1,4 @@
+using MicroService.Bus.Extension;
 using MicroService.Shared.Extension;
 using Order.API.Endpoints.Orders;
 using Order.Application;
@@ -12,6 +13,7 @@ builder.Services.AddSwaggerExt();
 // the handlers and validators live in the Application layer, so that assembly is scanned
 builder.Services.AddCommonServiceExtension(typeof(ApplicationAssembly));
 builder.Services.AddAuthenticationExt();
+builder.Services.AddMasstransitExt();
 
 var app = builder.Build();
 

@@ -1,3 +1,4 @@
+using MicroService.Bus.Extension;
 using File.API;
 using File.API.Features.Files;
 using File.API.Repositories;
@@ -11,6 +12,7 @@ builder.Services.AddVersioningExt();
 builder.Services.AddSwaggerExt();
 builder.Services.AddCommonServiceExtension(typeof(FileAssembly));
 builder.Services.AddAuthenticationExt();
+builder.Services.AddMasstransitExt();
 
 var app = builder.Build();
 

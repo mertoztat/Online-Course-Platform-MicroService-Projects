@@ -1,3 +1,4 @@
+using MicroService.Bus.Extension;
 using System.Reflection;
 using Catalog.API;
 using Catalog.API.Features.Categories;
@@ -15,6 +16,7 @@ builder.Services.AddVersioningExt();
 builder.Services.AddSwaggerExt();
 builder.Services.AddCommonServiceExtension(typeof(CatalogAssembly));
 builder.Services.AddAuthenticationExt();
+builder.Services.AddMasstransitExt();
 
 
 

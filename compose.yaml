@@ -33,11 +33,15 @@
       - ASPNETCORE_ENVIRONMENT=Development
       - JwtOptions__MetadataAddress=http://keycloak:8080/realms/tenant/.well-known/openid-configuration
       - MongoOptions__ConnectionString=mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongo.db.catalog:27017/?authSource=admin
+      - BusOptions__Address=rabbitmq
+      - BusOptions__UserName=${RABBITMQ_USERNAME}
+      - BusOptions__Password=${RABBITMQ_PASSWORD}
     ports:
       - "5001:8080"
     depends_on:
       - keycloak
       - mongo.db.catalog
+      - rabbitmq
 
   basket.api:
     image: basket.api
@@ -51,6 +55,9 @@
       - RedisOptions__ConnectionString=redis.db.basket:6379,password=${REDIS_PASSWORD}
       - CatalogApiOptions__BaseUrl=http://catalog.api:8080
       - DiscountApiOptions__BaseUrl=http://discount.api:8080
+      - BusOptions__Address=rabbitmq
+      - BusOptions__UserName=${RABBITMQ_USERNAME}
+      - BusOptions__Password=${RABBITMQ_PASSWORD}
     ports:
       - "5002:8080"
     depends_on:
@@ -58,6 +65,7 @@
       - redis.db.basket
       - catalog.api
       - discount.api
+      - rabbitmq
 
   discount.api:
     image: discount.api
@@ -87,11 +95,15 @@
       - PostgresOptions__ConnectionString=Host=postgres.db.order;Port=5432;Database=order-db;Username=${POSTGRES_USERNAME};Password=${POSTGRES_PASSWORD}
       - PaymentApiOptions__BaseUrl=http://payment.api:8080
       - BasketApiOptions__BaseUrl=http://basket.api:8080
+      - BusOptions__Address=rabbitmq
+      - BusOptions__UserName=${RABBITMQ_USERNAME}
+      - BusOptions__Password=${RABBITMQ_PASSWORD}
     ports:
       - "5005:8080"
     depends_on:
       - keycloak
       - postgres.db.order
+      - rabbitmq
 
   payment.api:
     image: payment.api
@@ -116,12 +128,16 @@
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - JwtOptions__MetadataAddress=http://keycloak:8080/realms/tenant/.well-known/openid-configuration
+      - BusOptions__Address=rabbitmq
+      - BusOptions__UserName=${RABBITMQ_USERNAME}
+      - BusOptions__Password=${RABBITMQ_PASSWORD}
     ports:
       - "5004:8080"
     volumes:
       - file.api.volume:/app/wwwroot/files
     depends_on:
       - keycloak
+      - rabbitmq
 
   mongo.db.catalog:
     image: mongo:8.0

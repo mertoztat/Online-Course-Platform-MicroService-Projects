@@ -34,6 +34,14 @@ dotnet user-secrets set "MongoOptions:ConnectionString" "mongodb://<MONGO_USERNA
 dotnet user-secrets set "MongoOptions:ConnectionString" "mongodb://<MONGO_USERNAME>:<MONGO_PASSWORD>@localhost:27034/?authSource=admin" --project Discount.API
 dotnet user-secrets set "RedisOptions:ConnectionString" "localhost:6379,password=<REDIS_PASSWORD>" --project Basket.API
 dotnet user-secrets set "PostgresOptions:ConnectionString" "Host=localhost;Port=27036;Database=order-db;Username=<POSTGRES_USERNAME>;Password=<POSTGRES_PASSWORD>" --project Order.API
+dotnet user-secrets set "BusOptions:UserName" "<RABBITMQ_USERNAME>" --project Catalog.API
+dotnet user-secrets set "BusOptions:Password" "<RABBITMQ_PASSWORD>" --project Catalog.API
+dotnet user-secrets set "BusOptions:UserName" "<RABBITMQ_USERNAME>" --project Order.API
+dotnet user-secrets set "BusOptions:Password" "<RABBITMQ_PASSWORD>" --project Order.API
+dotnet user-secrets set "BusOptions:UserName" "<RABBITMQ_USERNAME>" --project Basket.API
+dotnet user-secrets set "BusOptions:Password" "<RABBITMQ_PASSWORD>" --project Basket.API
+dotnet user-secrets set "BusOptions:UserName" "<RABBITMQ_USERNAME>" --project File.API
+dotnet user-secrets set "BusOptions:Password" "<RABBITMQ_PASSWORD>" --project File.API
 ```
 
 A missing setting stops the application at start-up.
