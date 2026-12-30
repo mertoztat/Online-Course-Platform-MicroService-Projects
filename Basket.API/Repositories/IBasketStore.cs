@@ -11,4 +11,6 @@ public interface IBasketStore
     Task SaveAsync(BasketData basket, CancellationToken cancellationToken);
 
     Task DeleteAsync(CancellationToken cancellationToken);
+
+    Task DeleteAsync(Guid userId, CancellationToken cancellationToken);
 }

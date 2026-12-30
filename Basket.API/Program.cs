@@ -1,5 +1,6 @@
 using MicroService.Bus.Extension;
 using Basket.API;
+using Basket.API.Consumers;
 using Basket.API.Features.Baskets;
 using Basket.API.Options;
 using Basket.API.Repositories;
@@ -17,7 +18,7 @@ builder.Services.AddSwaggerExt();
 
 builder.Services.AddCommonServiceExtension(typeof(BasketAssembly));
 builder.Services.AddAuthenticationExt();
-builder.Services.AddMasstransitExt();
+builder.Services.AddMasstransitExt(bus => bus.AddConsumer<BasketOrderCreatedEventConsumer>());
 
 var app = builder.Build();
 

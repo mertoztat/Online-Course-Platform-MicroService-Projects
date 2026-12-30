@@ -9,7 +9,7 @@ namespace Basket.API.Repositories;
 public class RedisBasketStore(IDistributedCache distributedCache, ICurrentUser currentUser) : IBasketStore
 {
     // every user has their own basket, the user id comes from the token
-    private string CacheKey => string.Format(BasketConst.BasketCacheKey, currentUser.UserId);
+    private string CacheKey => KeyOf(currentUser.UserId);
 
     public async Task<BasketData?> GetAsync(CancellationToken cancellationToken)
     {
@@ -29,4 +29,11 @@ public class RedisBasketStore(IDistributedCache distributedCache, ICurrentUser c
     {
         await distributedCache.RemoveAsync(CacheKey, cancellationToken);
     }
+
+    public async Task DeleteAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        await distributedCache.RemoveAsync(KeyOf(userId), cancellationToken);
+    }
+
+    private static string KeyOf(Guid userId) => string.Format(BasketConst.BasketCacheKey, userId);
 }
