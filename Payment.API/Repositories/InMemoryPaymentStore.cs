@@ -14,4 +14,9 @@ public class InMemoryPaymentStore : IPaymentStore
 
         return Task.FromResult((saved, ReferenceEquals(saved, payment)));
     }
+
+    public Task<PaymentTransaction?> GetByOrderIdAsync(Guid orderId, CancellationToken cancellationToken)
+    {
+        return Task.FromResult(_paymentsByOrderId.GetValueOrDefault(orderId));
+    }
 }
