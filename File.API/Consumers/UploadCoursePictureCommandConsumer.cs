@@ -1,13 +1,17 @@
 using File.API.Constants;
 using File.API.Features.Files.Upload;
+using File.API.Options;
 using File.API.Repositories;
 using MassTransit;
+using Microsoft.Extensions.Options;
 using MicroService.Bus.Commands;
+using MicroService.Bus.Events;
 
 namespace File.API.Consumers;
 
 public class UploadCoursePictureCommandConsumer(
     IFileStore fileStore,
+    IOptions<FileStorageOptions> options,
     ILogger<UploadCoursePictureCommandConsumer> logger)
     : IConsumer<UploadCoursePictureCommand>
 {
@@ -35,5 +39,9 @@ public class UploadCoursePictureCommandConsumer(
 
         logger.LogInformation("The picture of the course {CourseId} was saved as {FileName}",
             message.CourseId, fileName);
+
+        var imageUrl = $"{options.Value.PublicBaseUrl.TrimEnd('/')}{FileConst.PublicPath}/{fileName}";
+
+        await context.Publish(new CoursePictureUploadedEvent(message.CourseId, imageUrl), context.CancellationToken);
     }
 }
