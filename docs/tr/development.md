@@ -42,6 +42,9 @@ dotnet user-secrets set "BusOptions:UserName" "<RABBITMQ_USERNAME>" --project Ba
 dotnet user-secrets set "BusOptions:Password" "<RABBITMQ_PASSWORD>" --project Basket.API
 dotnet user-secrets set "BusOptions:UserName" "<RABBITMQ_USERNAME>" --project File.API
 dotnet user-secrets set "BusOptions:Password" "<RABBITMQ_PASSWORD>" --project File.API
+dotnet user-secrets set "BusOptions:UserName" "<RABBITMQ_USERNAME>" --project Discount.API
+dotnet user-secrets set "BusOptions:Password" "<RABBITMQ_PASSWORD>" --project Discount.API
+dotnet user-secrets set "ServiceTokenOptions:ClientSecret" "<ORDER_API_CLIENT_SECRET>" --project Order.API
 ```
 
 Eksik ayar varsa uygulama açılışta durur.
@@ -82,12 +85,15 @@ aynıdır:
 }
 ```
 
-Önce `mert` ve `adminuser` isteklerini çalıştır; diğer dosyalar onların sakladığı token'ları kullanır.
+Önce `mert` ve `adminuser` isteklerini çalıştır; diğer dosyalar onların sakladığı token'ları kullanır. Payment yalnızca
+`order.api` client'ının token'ını kabul eder.
 
 ## Kurallar
 
 - Her özellik kendi klasöründe: istek, handler, validator ve endpoint birlikte.
 - Handler'lar `ServiceResult` / `ServiceResult<T>` döner; endpoint'ler `.ToResult()` ile HTTP cevabına çevirir.
 - `ValidationBehavior` handler'dan önce validator'ları çalıştırır, hata varsa `400` döner.
+- Mesajlar `MicroService.Bus` içinde, consumer'lar servisin `Consumers/` klasöründe durur. Bir mesajı başka bir servisle
+  paylaşan consumer sınıfının adı farklı olmalıdır, çünkü kuyruk adı sınıf adından üretilir.
 - Sepet mantığı `BasketData` modelinde, sipariş kuralları `Order.Domain`'de durur.
 - Commit mesajları `feat:`, `fix:`, `chore:`, `docs:`, `refactor:` önekli ve İngilizcedir.

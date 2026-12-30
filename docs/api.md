@@ -13,8 +13,11 @@ exposes every route except Payment.
 | Create / update / delete a category | `POST`, `PUT api/v1/categories`, `DELETE api/v1/categories/{id}` | `admin` |
 | List / get courses | `GET api/v1/courses`, `GET api/v1/courses/{id}` | signed in |
 | Courses of a user | `GET api/v1/courses/user/{userId}` | that user or `admin` |
-| Create a course | `POST api/v1/courses` (the caller becomes the owner) | user |
+| Create a course, `multipart/form-data` (the caller becomes the owner) | `POST api/v1/courses` | user |
 | Update / delete a course | `PUT api/v1/courses`, `DELETE api/v1/courses/{id}` | owner or `admin` |
+
+The fields of a new course are `name`, `description`, `price`, `categoryId` and an optional `picture` (jpg, jpeg, png,
+webp; up to 5 MB). The picture is saved by the File service after the answer, so `imageUrl` appears a moment later.
 
 ## Basket
 
@@ -27,14 +30,18 @@ One basket per user.
 | Remove a course | `DELETE api/v1/basket/items/{courseId}` | user |
 | Apply a coupon: `{ "coupon" }` / remove it | `POST`, `DELETE api/v1/basket/coupon` | user |
 
-The course name, price and image come from Catalog and the discount rate from Discount.
+The course name, price and image come from Catalog and the discount rate from Discount. The basket is deleted after a
+paid order.
 
 ## Discount
 
 | Action | Route | Access |
 |---|---|---|
-| Create a coupon (`code` up to 10 characters, `rate` above 0 and below 100) | `POST api/v1/discounts` | `admin` |
-| Get by code (unknown → `404`, expired → `400`) | `GET api/v1/discounts/{code}` | signed in |
+| Create a coupon: `{ "code", "rate", "userId", "expired" }` (`code` up to 10 characters, `rate` above 0 and below 100) | `POST api/v1/discounts` | `admin` |
+| Get by code (unknown or of another user → `404`; expired or already used → `400`) | `GET api/v1/discounts/{code}` | signed in |
+
+Without `userId` the code is a campaign coupon that everyone may use. A user can use a code once; it counts when the
+order is paid. Every paid order gives its buyer a new 10% coupon for one month. There is no endpoint that lists coupons.
 
 ## File
 
@@ -60,13 +67,16 @@ Items are read from the basket → the order is saved as `WaitingForPayment` →
 If the payment can't be confirmed the answer is `502` with `orderId` and `orderCode`, and the order stays
 `WaitingForPayment`.
 
+A background job asks Payment about waiting orders and marks the charged ones as `Paid`.
+
 `status` is `WaitingForPayment`, `Paid` or `Cancelled`. The order of another user answers `404`, like an unknown order.
 
 ## Payment
 
 | Action | Route | Access |
 |---|---|---|
-| Charge: `{ "orderId", "orderCode", "buyerId", "amount" }` | `POST api/v1/payments` | signed in |
+| Charge: `{ "orderId", "orderCode", "buyerId", "amount" }` | `POST api/v1/payments` | Order service |
+| Payment of an order (none → `404`) | `GET api/v1/payments/by-order/{orderId}` | Order service |
 
 The mock provider runs in Development only. Repeating a request returns the same payment (`201`, then `200`); the same
 order with another amount gets `409`.

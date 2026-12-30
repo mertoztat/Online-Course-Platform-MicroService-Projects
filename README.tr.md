@@ -8,6 +8,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-8-47A248?logo=mongodb&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
+![RabbitMQ](https://img.shields.io/badge/RabbitMQ-4-FF6600?logo=rabbitmq&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
 Online kurs satışı yapan bir mağazanın backend'i: bir API gateway arkasında bağımsız servisler. Kullanıcı kursları
@@ -22,6 +23,9 @@ inceler, sepete ekler, kupon uygular ve sipariş verir; her adımda kimlik doğr
   olan servisten okunur.
 - **Sipariş için alan modeli**: Clean Architecture; kendi kurallarını uygulayan sipariş aggregate'i, PostgreSQL üzerinde
   iyimser eşzamanlılık ve tekrar edilebilir (idempotent) ödeme isteği.
+- **Asenkron mesajlaşma** (RabbitMQ ve MassTransit): kurs görseli, sepet temizliği ve kuponlar isteğin dışında,
+  consumer'lar tarafından işlenir.
+- **Servis kimliği**: Payment yalnızca Order servisini kabul eder; Order client credentials ile giriş yapar.
 - Servislerde **vertical slice ve CQRS** (MediatR): her özellik kendi klasöründe.
 - **Tekrarlanabilir ortam**: Docker Compose ve kod olarak tutulan Keycloak realm'i.
 
@@ -37,6 +41,8 @@ flowchart LR
     gateway --> discount["Discount"]
     gateway --> files["File"]
     gateway --> order["Order"]
+
+    catalog & files & order & basket & discount -. "mesajlar" .- bus["RabbitMQ"]
 
     basket -- "fiyat" --> catalog
     basket -- "indirim oranı" --> discount
@@ -60,6 +66,8 @@ sequenceDiagram
     participant Order
     participant Basket
     participant Payment
+    participant RabbitMQ
+    participant Discount
 
     Kullanici->>Keycloak: giriş yapar
     Keycloak-->>Kullanici: access token (JWT)
@@ -68,11 +76,30 @@ sequenceDiagram
     Order->>Basket: sepeti okur (aynı token)
     Basket-->>Order: kalemler ve indirim oranı
     Order->>Order: kuralları uygular, WaitingForPayment olarak kaydeder
-    Order->>Payment: ödeme ister (aynı token)
+    Order->>Payment: ödeme ister (Order servisinin token'ı)
     Payment-->>Order: ödeme id'si
     Order->>Order: Paid olarak işaretler
+    Order->>RabbitMQ: OrderCreatedEvent
     Order-->>Kullanici: 201 Created
+    RabbitMQ-->>Basket: sepeti siler
+    RabbitMQ-->>Discount: kullanılan kuponu işaretler, yeni kupon üretir
 ```
+
+Ödeme doğrulanamazsa sipariş `WaitingForPayment` durumunda kalır. Order'daki bir arka plan işi bu siparişleri Payment'a
+sorar, ödemesi alınanları `Paid` yapar ve aynı event'i yayınlar. Bekleyecek bir şey kalmayınca durur, yeni siparişle
+tekrar çalışır.
+
+### Mesajlar
+
+| Mesaj | Yayınlayan | Dinleyen | Sonucu |
+|---|---|---|---|
+| `UploadCoursePictureCommand` | Catalog | File | yeni kursun görselini kaydeder |
+| `CoursePictureUploadedEvent` | File | Catalog | kursun görsel adresini yazar |
+| `OrderCreatedEvent` | Order | Basket | alıcının sepetini siler |
+| `OrderCreatedEvent` | Order | Discount | kuponu kullanıldı işaretler, bir ay geçerli %10'luk yeni kupon verir |
+
+Bilinen sınırlar: yayınlamada zaman aşımı ya da outbox yok, bu yüzden RabbitMQ kapalıyken mesaj yayınlayan istek bekler;
+sahte Payment servisi yeniden başlayınca ödemelerini unutur.
 
 ## Servisler
 
@@ -93,7 +120,7 @@ sequenceDiagram
 | Çalışma ortamı ve API | .NET 8, ASP.NET Core Minimal API, API versiyonlama, Swagger |
 | Desenler | Vertical slice, MediatR ile CQRS, Clean Architecture ve DDD (Order), Repository ve Unit of Work |
 | Veri | EF Core 8 (PostgreSQL ve MongoDB sağlayıcıları), Redis |
-| İletişim | Refit ile HTTP, YARP reverse proxy |
+| İletişim | Refit ile HTTP, MassTransit 8 ile RabbitMQ 4, YARP reverse proxy |
 | Güvenlik | Keycloak 26, OAuth 2.0 / OpenID Connect, JWT bearer, policy tabanlı yetkilendirme |
 | Kalite | FluentValidation, AutoMapper, xUnit |
 | Operasyon | Docker, Docker Compose |
@@ -152,6 +179,8 @@ Demo kullanıcıları ve Keycloak'ın `start-dev` modu yalnızca yerel geliştir
 | Gateway üzerinden her istek (görsel indirme hariç) | geçerli token'ı olan |
 | Sepet ve sipariş | giriş yapmış kullanıcı, yalnızca kendi verisinde |
 | Kategori ekleme, güncelleme, silme; kupon oluşturma; görsel silme | `admin` |
+| Kupon kullanma | sahibi, kampanya kodunda herkes; kişi başı bir kez |
+| Ödeme alma ve sorgulama | yalnızca Order servisi |
 | Kurs güncelleme ve silme | sahibi ya da `admin` |
 
 Ayrıntılar: [kimlik doğrulama ve yetkilendirme](docs/tr/authentication.md).
@@ -166,6 +195,7 @@ Order.API/                endpoint'ler
 Order.Application/        kullanım senaryoları ve sözleşmeler
 Order.Domain/             aggregate ve iş kuralları
 Order.Infrastructure/     veritabanı ve diğer servislerin istemcileri
+MicroService.Bus/         mesajlar ve RabbitMQ ayarı
 MicroService.Shared/      sonuç tipi, doğrulama, versiyonlama, Swagger, kimlik doğrulama
 keycloak/import/          kod olarak realm
 ```
@@ -176,7 +206,7 @@ keycloak/import/          kod olarak realm
 dotnet test
 ```
 
-155 birim testi sipariş alan modelini ve sipariş senaryolarını kapsar.
+165 birim testi sipariş alan modelini ve sipariş senaryolarını kapsar.
 
 ## Yol haritası
 
@@ -185,11 +215,14 @@ dotnet test
 - [x] Fiyat ve indirimin sunucuda hesaplanması
 - [x] Sipariş geçmişi: kullanıcının kendi siparişleri için sayfalı liste ve detay
 - [x] Kod olarak Keycloak realm'i ve Docker ortamı
-- [ ] RabbitMQ / MassTransit ile mesajlaşma (ödemeden sonra sepeti temizleme)
-- [ ] Ödeme isteğinin yalnızca Order servisinden kabul edilmesi (client credentials)
+- [x] RabbitMQ / MassTransit ile mesajlaşma
+- [x] Ödeme isteğinin yalnızca Order servisinden kabul edilmesi (client credentials)
+- [x] Ödemesi geç gelen siparişleri tamamlayan iş
+- [x] Kuponun kişi başı bir kez kullanılması, kampanya kuponları
 - [ ] Ödenmemiş siparişleri iptal eden iş
-- [ ] Kupon kullanım limiti ve yönetimi, hız sınırı
-- [ ] Gateway arkasında herkese açık görsel adresleri
+- [ ] Yayınlamada zaman aşımı ve outbox
+- [ ] Kupon yönetimi, hız sınırı
+- [ ] Doğrudan yüklemede de gateway üzerinden görsel adresi
 - [ ] Web uygulaması, CI hattı, diğer servislerin testleri, gözlemlenebilirlik
 
 ## Dokümantasyon

@@ -8,6 +8,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-8-47A248?logo=mongodb&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
+![RabbitMQ](https://img.shields.io/badge/RabbitMQ-4-FF6600?logo=rabbitmq&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
 The backend of an online course store, built as independent services behind an API gateway. A user browses courses, adds
@@ -22,6 +23,9 @@ them to a basket, applies a coupon and places an order; every step is authentica
   from the services that own them.
 - **A domain model for orders**: Clean Architecture with an order aggregate that enforces its own rules, optimistic
   concurrency on PostgreSQL and idempotent payment requests.
+- **Asynchronous messaging** (RabbitMQ and MassTransit): course pictures, basket clean-up and coupons are handled by
+  consumers, outside the request.
+- **Service identity**: Payment accepts only the Order service, which signs in with client credentials.
 - **Vertical slices and CQRS** (MediatR) in the services: one folder per feature.
 - **Reproducible environment**: Docker Compose, with the Keycloak realm kept as code.
 
@@ -37,6 +41,8 @@ flowchart LR
     gateway --> discount["Discount"]
     gateway --> files["File"]
     gateway --> order["Order"]
+
+    catalog & files & order & basket & discount -. "messages" .- bus["RabbitMQ"]
 
     basket -- "price" --> catalog
     basket -- "discount rate" --> discount
@@ -60,6 +66,8 @@ sequenceDiagram
     participant Order
     participant Basket
     participant Payment
+    participant RabbitMQ
+    participant Discount
 
     User->>Keycloak: sign in
     Keycloak-->>User: access token (JWT)
@@ -68,11 +76,30 @@ sequenceDiagram
     Order->>Basket: read the basket (same token)
     Basket-->>Order: items and discount rate
     Order->>Order: apply domain rules, save as WaitingForPayment
-    Order->>Payment: request the payment (same token)
+    Order->>Payment: request the payment (token of the Order service)
     Payment-->>Order: payment id
     Order->>Order: mark as Paid
+    Order->>RabbitMQ: OrderCreatedEvent
     Order-->>User: 201 Created
+    RabbitMQ-->>Basket: delete the basket
+    RabbitMQ-->>Discount: mark the used coupon, create a new one
 ```
+
+If the payment can't be confirmed, the order stays `WaitingForPayment`. A background job in Order asks Payment about
+those orders, marks the charged ones as `Paid` and publishes the same event. It pauses when there is nothing to wait for
+and wakes up with the next order.
+
+### Messages
+
+| Message | Published by | Consumed by | Effect |
+|---|---|---|---|
+| `UploadCoursePictureCommand` | Catalog | File | saves the picture of a new course |
+| `CoursePictureUploadedEvent` | File | Catalog | sets the image URL of the course |
+| `OrderCreatedEvent` | Order | Basket | deletes the basket of the buyer |
+| `OrderCreatedEvent` | Order | Discount | marks the coupon as used and gives a new 10% coupon for one month |
+
+Known limits: publishing has no timeout or outbox, so a request that publishes waits while RabbitMQ is down; the mock
+Payment service forgets its payments when it restarts.
 
 ## Services
 
@@ -93,7 +120,7 @@ sequenceDiagram
 | Runtime and API | .NET 8, ASP.NET Core Minimal APIs, API versioning, Swagger |
 | Patterns | Vertical slice, CQRS with MediatR, Clean Architecture and DDD (Order), Repository and Unit of Work |
 | Data | EF Core 8 (PostgreSQL and MongoDB providers), Redis |
-| Communication | HTTP with Refit, YARP reverse proxy |
+| Communication | HTTP with Refit, RabbitMQ 4 with MassTransit 8, YARP reverse proxy |
 | Security | Keycloak 26, OAuth 2.0 / OpenID Connect, JWT bearer, policy-based authorization |
 | Quality | FluentValidation, AutoMapper, xUnit |
 | Operations | Docker, Docker Compose |
@@ -152,6 +179,8 @@ The demo users and `start-dev` mode of Keycloak are for local development only.
 | Any request through the gateway (except image downloads) | a caller with a valid token |
 | Basket and order | a signed-in user, on their own data |
 | Create, update, delete categories; create coupons; delete images | `admin` |
+| Use a coupon | its owner, or anyone for a campaign code; once per user |
+| Take or look up a payment | the Order service only |
 | Update or delete a course | its owner or an `admin` |
 
 Details: [authentication and authorization](docs/authentication.md).
@@ -166,6 +195,7 @@ Order.API/                endpoints
 Order.Application/        use cases and contracts
 Order.Domain/             aggregate and business rules
 Order.Infrastructure/     persistence and clients of other services
+MicroService.Bus/         messages and the RabbitMQ setup
 MicroService.Shared/      result type, validation, versioning, Swagger, authentication
 keycloak/import/          realm as code
 ```
@@ -176,7 +206,7 @@ keycloak/import/          realm as code
 dotnet test
 ```
 
-155 unit tests cover the order domain and the order use cases.
+165 unit tests cover the order domain and the order use cases.
 
 ## Roadmap
 
@@ -185,11 +215,14 @@ dotnet test
 - [x] Server-side price and discount calculation
 - [x] Order history: paged list and detail of the user's own orders
 - [x] Keycloak realm as code and a Dockerized environment
-- [ ] Messaging with RabbitMQ / MassTransit (clear the basket after payment)
-- [ ] Accept payment requests only from the Order service (client credentials)
+- [x] Messaging with RabbitMQ / MassTransit
+- [x] Payment requests accepted only from the Order service (client credentials)
+- [x] Job that completes orders whose payment arrived late
+- [x] One use per user for a coupon, campaign coupons
 - [ ] Job that cancels unpaid orders
-- [ ] Coupon usage limits and management, rate limiting
-- [ ] Public image URLs behind the gateway
+- [ ] Publish timeout and outbox
+- [ ] Coupon management, rate limiting
+- [ ] Gateway image URLs also for direct uploads
 - [ ] Web application, CI pipeline, tests for the other services, observability
 
 ## Documentation

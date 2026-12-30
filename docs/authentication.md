@@ -22,6 +22,7 @@ issuer and lifetime** of the token (30 seconds of clock tolerance).
 |---|---|
 | `user` | the token belongs to a person (client credentials tokens are refused) |
 | `admin` | the token has the `admin` realm role |
+| `order-service` | the token belongs to the `order.api` client (Payment) |
 
 | `ICurrentUser` | Claim |
 |---|---|
@@ -31,7 +32,12 @@ issuer and lifetime** of the token (30 seconds of clock tolerance).
 
 ## Calls between services
 
-Basket → Catalog and Discount, and Order → Basket and Payment, send the incoming token on (`ForwardTokenHandler`).
+Basket → Catalog and Discount, and Order → Basket, send the incoming token on (`ForwardTokenHandler`).
+
+Order → Payment uses the token of the Order service itself (client credentials, `ServiceTokenHandler`), because the
+background job has no user. The token is kept until shortly before it expires.
+
+Messages on RabbitMQ carry no user token; the user id is a field of the message.
 
 In Development the `http` → `https` redirect is off, because following a redirect drops the `Authorization` header.
 

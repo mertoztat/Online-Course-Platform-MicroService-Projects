@@ -42,6 +42,9 @@ dotnet user-secrets set "BusOptions:UserName" "<RABBITMQ_USERNAME>" --project Ba
 dotnet user-secrets set "BusOptions:Password" "<RABBITMQ_PASSWORD>" --project Basket.API
 dotnet user-secrets set "BusOptions:UserName" "<RABBITMQ_USERNAME>" --project File.API
 dotnet user-secrets set "BusOptions:Password" "<RABBITMQ_PASSWORD>" --project File.API
+dotnet user-secrets set "BusOptions:UserName" "<RABBITMQ_USERNAME>" --project Discount.API
+dotnet user-secrets set "BusOptions:Password" "<RABBITMQ_PASSWORD>" --project Discount.API
+dotnet user-secrets set "ServiceTokenOptions:ClientSecret" "<ORDER_API_CLIENT_SECRET>" --project Order.API
 ```
 
 A missing setting stops the application at start-up.
@@ -82,12 +85,15 @@ same as in `.env`:
 }
 ```
 
-Run the `mert` and `adminuser` requests first; the other files use the tokens they store.
+Run the `mert` and `adminuser` requests first; the other files use the tokens they store. Payment accepts only the token
+of the `order.api` client.
 
 ## Conventions
 
 - One folder per feature: request, handler, validator and endpoint together.
 - Handlers return `ServiceResult` / `ServiceResult<T>`; endpoints turn it into an HTTP response with `.ToResult()`.
 - `ValidationBehavior` runs the validators before the handler and returns `400` on errors.
+- Messages are in `MicroService.Bus`, consumers in the `Consumers/` folder of a service. A consumer class that shares a
+  message with another service needs its own name, because the name becomes the queue name.
 - Basket logic lives in the `BasketData` model, order rules in `Order.Domain`.
 - Commit messages use `feat:`, `fix:`, `chore:`, `docs:`, `refactor:` and are written in English.

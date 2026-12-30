@@ -22,6 +22,7 @@ süresini** doğrular (süre toleransı 30 saniye).
 |---|---|
 | `user` | token bir kişiye ait (client credentials token'ı kabul edilmez) |
 | `admin` | token'da `admin` realm rolü var |
+| `order-service` | token `order.api` client'ına ait (Payment) |
 
 | `ICurrentUser` | Claim |
 |---|---|
@@ -31,7 +32,12 @@ süresini** doğrular (süre toleransı 30 saniye).
 
 ## Servisler arası çağrılar
 
-Basket → Catalog ve Discount, Order → Basket ve Payment çağrıları gelen token'ı iletir (`ForwardTokenHandler`).
+Basket → Catalog ve Discount, Order → Basket çağrıları gelen token'ı iletir (`ForwardTokenHandler`).
+
+Order → Payment çağrısı Order servisinin kendi token'ıyla yapılır (client credentials, `ServiceTokenHandler`), çünkü
+arka plan işinde kullanıcı yoktur. Token süresi dolmadan kısa süre öncesine kadar saklanır.
+
+RabbitMQ mesajları kullanıcı token'ı taşımaz; kullanıcı id'si mesajın bir alanıdır.
 
 Development ortamında `http` → `https` yönlendirmesi kapalıdır; yönlendirme takip edilirken `Authorization` header'ı
 düşer.

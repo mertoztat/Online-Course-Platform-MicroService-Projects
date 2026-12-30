@@ -13,8 +13,11 @@ Gateway, Payment dışındaki bütün adresleri açar.
 | Kategori ekle / güncelle / sil | `POST`, `PUT api/v1/categories`, `DELETE api/v1/categories/{id}` | `admin` |
 | Kurs listele / getir | `GET api/v1/courses`, `GET api/v1/courses/{id}` | giriş |
 | Kullanıcının kursları | `GET api/v1/courses/user/{userId}` | kendisi ya da `admin` |
-| Kurs ekle | `POST api/v1/courses` (sahibi isteği atan olur) | kullanıcı |
+| Kurs ekle, `multipart/form-data` (sahibi isteği atan olur) | `POST api/v1/courses` | kullanıcı |
 | Kurs güncelle / sil | `PUT api/v1/courses`, `DELETE api/v1/courses/{id}` | sahibi ya da `admin` |
+
+Yeni kursun alanları `name`, `description`, `price`, `categoryId` ve isteğe bağlı `picture` (jpg, jpeg, png, webp; en
+fazla 5 MB). Görseli File servisi cevaptan sonra kaydeder, bu yüzden `imageUrl` kısa süre sonra dolar.
 
 ## Basket
 
@@ -27,14 +30,18 @@ Her kullanıcının tek bir sepeti vardır.
 | Kurs çıkar | `DELETE api/v1/basket/items/{courseId}` | kullanıcı |
 | Kupon uygula: `{ "coupon" }` / kaldır | `POST`, `DELETE api/v1/basket/coupon` | kullanıcı |
 
-Kursun adı, fiyatı ve görseli Catalog'dan, indirim oranı Discount'tan gelir.
+Kursun adı, fiyatı ve görseli Catalog'dan, indirim oranı Discount'tan gelir. Ödenen siparişten sonra sepet silinir.
 
 ## Discount
 
 | İşlem | Adres | Yetki |
 |---|---|---|
-| Kupon oluştur (`code` en fazla 10 karakter, `rate` 0'dan büyük ve 100'den küçük) | `POST api/v1/discounts` | `admin` |
-| Koda göre getir (yok → `404`, süresi dolmuş → `400`) | `GET api/v1/discounts/{code}` | giriş |
+| Kupon oluştur: `{ "code", "rate", "userId", "expired" }` (`code` en fazla 10 karakter, `rate` 0'dan büyük ve 100'den küçük) | `POST api/v1/discounts` | `admin` |
+| Koda göre getir (yok ya da başkasının → `404`; süresi dolmuş ya da kullanılmış → `400`) | `GET api/v1/discounts/{code}` | giriş |
+
+`userId` verilmezse kod, herkesin kullanabileceği bir kampanya kuponudur. Bir kullanıcı bir kodu bir kez kullanabilir;
+kullanım sipariş ödenince sayılır. Ödenen her sipariş alıcıya bir ay geçerli %10'luk yeni bir kupon verir. Kuponları
+listeleyen bir uç yoktur.
 
 ## File
 
@@ -60,13 +67,16 @@ Kalemler sepetten okunur → sipariş `WaitingForPayment` olarak kaydedilir → 
 Ödeme doğrulanamazsa cevap `orderId` ve `orderCode` ile birlikte `502` olur, sipariş `WaitingForPayment` durumunda
 kalır.
 
+Bir arka plan işi bekleyen siparişleri Payment'a sorar ve ödemesi alınanları `Paid` yapar.
+
 `status` değeri `WaitingForPayment`, `Paid` ya da `Cancelled` olur. Başkasının siparişi, olmayan sipariş gibi `404` döner.
 
 ## Payment
 
 | İşlem | Adres | Yetki |
 |---|---|---|
-| Ödeme al: `{ "orderId", "orderCode", "buyerId", "amount" }` | `POST api/v1/payments` | giriş |
+| Ödeme al: `{ "orderId", "orderCode", "buyerId", "amount" }` | `POST api/v1/payments` | Order servisi |
+| Siparişin ödemesi (yoksa `404`) | `GET api/v1/payments/by-order/{orderId}` | Order servisi |
 
 Sahte sağlayıcı yalnızca Development'ta çalışır. Aynı istek tekrar gelirse aynı ödeme döner (`201`, sonra `200`); aynı
 sipariş farklı tutarla gelirse `409`.
